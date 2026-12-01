@@ -8,10 +8,15 @@ const UchiChatly = {
       "chatly",
       "Chatly",
       "💬",
-      "1400px"
+      "1600px"
     );
 
     if (!win) return;
+
+    win.style.width = "96vw";
+    win.style.height = "90vh";
+    win.style.left = "2vw";
+    win.style.top = "2vh";
 
     const content = win.querySelector(".window-content");
 
@@ -19,12 +24,16 @@ const UchiChatly = {
 
     content.dataset.loaded = "true";
 
+    content.style.padding = "0";
+    content.style.height = "calc(90vh - 45px)";
+    content.style.overflow = "hidden";
+
     content.innerHTML = `
       <div style="
         display:flex;
         flex-direction:column;
         height:100%;
-        min-height:400px;
+        width:100%;
         background:#101522;
         color:white;
       ">
@@ -59,7 +68,7 @@ const UchiChatly = {
           style="
             width:100%;
             flex:1;
-            min-height:350px;
+            min-height:0;
             border:0;
             background:white;
           "
