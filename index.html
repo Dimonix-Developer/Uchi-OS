@@ -421,8 +421,11 @@ function closeApps(){
   document.getElementById('startMenu').style.display='none';
 }
 function openApp(id){
-  closeApps();
-  document.getElementById(id).style.display='block';
+  if (typeof UchiApps !== "undefined") {
+    UchiApps.launch(id);
+  } else {
+    console.error("Uchi OS: менеджер приложений не загружен");
+  }
 }
 
 /* ОБОИ */
