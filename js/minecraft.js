@@ -1,5 +1,5 @@
 
-/* Uchi OS — Minecraft Classic Launcher */
+/* Uchi OS 0.6 — Minecraft Embedded */
 
 (() => {
   const GAME_URL = "https://classic.minecraft.net/";
@@ -29,7 +29,7 @@
       icons.appendChild(icon);
     }
 
-    // Кнопка в меню Пуск
+    // Кнопка меню Пуск
     if (startGrid && !document.getElementById("minecraftStartButton")) {
       const button = document.createElement("button");
       button.className = "start-app";
@@ -39,55 +39,78 @@
       startGrid.appendChild(button);
     }
 
-    // Окно приложения
     if (document.getElementById("minecraft")) return;
 
     const win = document.createElement("div");
     win.className = "window";
     win.id = "minecraft";
 
-    win.style.width = "min(500px, 90%)";
-    win.style.height = "auto";
+    win.style.width = "min(1000px, 94%)";
+    win.style.height = "min(750px, 85vh)";
+    win.style.minHeight = "450px";
 
     win.innerHTML = `
       <div class="window-head">
         🟩 Minecraft Classic
       </div>
 
-      <div class="window-content" style="padding:24px;text-align:center">
-        <div style="font-size:65px">🟩</div>
+      <div class="window-content"
+        style="padding:0;height:calc(100% - 45px);display:flex;flex-direction:column">
 
-        <h2>Minecraft Classic</h2>
+        <div style="
+          display:flex;
+          gap:8px;
+          padding:9px;
+          background:#20232d;
+          flex-wrap:wrap;
+        ">
+          <button id="minecraftReload">🔄 Перезагрузить</button>
+          <button id="minecraftFullscreen">⛶ Полный экран</button>
+          <style>
+            #minecraft button {
+              border:0;
+              border-radius:9px;
+              padding:9px 13px;
+              background:#d0bcff;
+              color:#381e72;
+              cursor:pointer;
+              font-weight:bold;
+            }
+          </style>
+        </div>
 
-        <p>Построй свой мир прямо в браузере!</p>
-
-        <p style="opacity:.7;font-size:13px">
-          Игра откроется в отдельной вкладке.
-        </p>
-
-        <button id="minecraftPlay"
+        <iframe
+          id="minecraftGameFrame"
+          src="${GAME_URL}"
+          title="Minecraft Classic"
+          allow="fullscreen; gamepad; pointer-lock"
           style="
-            padding:14px 25px;
+            flex:1;
+            width:100%;
+            min-height:0;
             border:0;
-            border-radius:14px;
-            background:#d0bcff;
-            color:#381e72;
-            font-weight:bold;
-            cursor:pointer;
-            font-size:16px;
+            background:#111;
           ">
-          🎮 ИГРАТЬ
-        </button>
+        </iframe>
       </div>
     `;
 
     desktop.appendChild(win);
 
-    document.getElementById("minecraftPlay")
-      .addEventListener("click", () => {
-        window.open(GAME_URL, "_blank", "noopener");
-      });
+    const frame = win.querySelector("#minecraftGameFrame");
 
-    console.log("Uchi OS: Minecraft Launcher ready");
+    win.querySelector("#minecraftReload").addEventListener("click", () => {
+      frame.src = GAME_URL;
+    });
+
+    win.querySelector("#minecraftFullscreen").addEventListener("click", () => {
+      if (frame.requestFullscreen) {
+        frame.requestFullscreen().catch(() => {
+          alert("Полный экран сейчас недоступен.");
+        });
+      }
+    });
+
+    console.log("Uchi OS 0.6: Minecraft loaded");
   });
 })();
