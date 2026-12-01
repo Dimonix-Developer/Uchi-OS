@@ -1,22 +1,11 @@
+
 /* Uchi OS — Application Manager */
 
 const UchiApps = {
   installed: [
-    {
-      id: "files",
-      name: "Файлы",
-      icon: "📁"
-    },
-    {
-      id: "settings",
-      name: "Настройки",
-      icon: "⚙️"
-    },
-    {
-      id: "about",
-      name: "О системе",
-      icon: "💻"
-    }
+    { id: "files", name: "Файлы", icon: "📁" },
+    { id: "settings", name: "Настройки", icon: "⚙️" },
+    { id: "about", name: "О системе", icon: "💻" }
   ],
 
   list() {
@@ -31,16 +20,15 @@ const UchiApps = {
     const app = this.find(id);
 
     if (!app) {
-      console.warn("Uchi OS: приложение не найдено:", id);
+      console.warn("Приложение не найдено:", id);
       return false;
     }
 
-    console.log("Запуск приложения:", app.name);
-
-    if (window.UchiDesktop) {
+    if (typeof UchiDesktop !== "undefined") {
       UchiDesktop.openWindow(id);
     }
 
+    console.log("Uchi OS: запущено", app.name);
     return true;
   }
 };
