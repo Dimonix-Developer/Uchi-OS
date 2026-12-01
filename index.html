@@ -6,8 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111318">
 <title>Uchi OS</title>
+
 <style>
-:root {
+:root{
   --bg:#111318;
   --surface:#202127;
   --surface2:#292a31;
@@ -24,36 +25,123 @@ body{
   color:var(--text);
   background:var(--bg);
 }
+
+/* ЗАГРУЗКА */
+#bootScreen{
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  background:
+    radial-gradient(ellipse at 50% 40%,#423568 0%,transparent 55%),
+    #111318;
+}
+.boot-logo{
+  font-size:48px;
+  font-weight:bold;
+  letter-spacing:2px;
+}
+.boot-logo span{color:var(--primary)}
+.boot-subtitle{
+  margin-top:12px;
+  color:var(--muted);
+  font-size:14px;
+}
+.loader{
+  width:210px;
+  height:5px;
+  margin-top:35px;
+  overflow:hidden;
+  border-radius:20px;
+  background:#ffffff20;
+}
+.loader-bar{
+  width:35%;
+  height:100%;
+  border-radius:20px;
+  background:var(--primary);
+  animation:loading 1.4s ease-in-out infinite;
+}
+@keyframes loading{
+  0%{transform:translateX(-110%)}
+  100%{transform:translateX(310%)}
+}
+.boot-version{
+  position:absolute;
+  bottom:25px;
+  color:#777482;
+  font-size:12px;
+}
+
+/* НЕСОВМЕСТИМОЕ УСТРОЙСТВО */
+#deviceWarning{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:999;
+  background:#111318;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:25px;
+}
+.warning-content{max-width:400px}
+.warning-icon{font-size:65px}
+.warning-content h1{font-size:27px}
+.warning-content p{
+  color:var(--muted);
+  line-height:1.6;
+}
+.warning-logo{
+  color:var(--primary);
+  font-weight:bold;
+  margin-top:30px;
+}
+
+/* РАБОЧИЙ СТОЛ */
 .desktop{
+  display:none;
   height:100vh;
   position:relative;
   background:
-  radial-gradient(ellipse at 70% 30%,#51417d 0%,transparent 48%),
-  radial-gradient(ellipse at 20% 80%,#273d6a 0%,transparent 50%),
-  linear-gradient(135deg,#171927,#111318);
+    radial-gradient(ellipse at 70% 30%,#51417d 0%,transparent 48%),
+    radial-gradient(ellipse at 20% 80%,#273d6a 0%,transparent 50%),
+    linear-gradient(135deg,#171927,#111318);
 }
 .logo{
   position:absolute;
-  top:25px;left:28px;
-  font-size:23px;font-weight:bold;
+  top:25px;
+  left:28px;
+  font-size:23px;
+  font-weight:bold;
   letter-spacing:1px;
 }
 .logo span{color:var(--primary)}
 .icons{
   position:absolute;
-  top:90px;left:20px;
-  display:grid;gap:22px;
+  top:90px;
+  left:20px;
+  display:grid;
+  gap:22px;
 }
 .app-icon{
-  width:80px;text-align:center;
-  cursor:pointer;font-size:13px;
-  padding:10px 4px;border-radius:12px;
+  width:80px;
+  text-align:center;
+  cursor:pointer;
+  font-size:13px;
+  padding:10px 4px;
+  border-radius:12px;
 }
 .app-icon:hover{background:#ffffff20}
 .app-icon div{font-size:32px;margin-bottom:8px}
+
 .taskbar{
   position:absolute;
-  bottom:12px;left:50%;
+  bottom:12px;
+  left:50%;
   transform:translateX(-50%);
   width:min(95%,650px);
   height:65px;
@@ -61,14 +149,20 @@ body{
   border-radius:20px;
   background:#24242bdc;
   backdrop-filter:blur(25px);
-  display:flex;align-items:center;
-  justify-content:center;gap:13px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:13px;
   padding:8px;
 }
 .task{
-  border:0;background:transparent;
-  color:white;font-size:27px;
-  cursor:pointer;width:46px;height:46px;
+  border:0;
+  background:transparent;
+  color:white;
+  font-size:27px;
+  cursor:pointer;
+  width:46px;
+  height:46px;
   border-radius:13px;
 }
 .task:hover{background:#ffffff20}
@@ -77,13 +171,17 @@ body{
   color:#381e72;
 }
 .clock{
-  position:absolute;right:20px;bottom:28px;
-  text-align:right;font-size:14px;
+  position:absolute;
+  right:20px;
+  bottom:28px;
+  text-align:right;
+  font-size:14px;
 }
 #startMenu{
   display:none;
   position:absolute;
-  bottom:88px;left:50%;
+  bottom:88px;
+  left:50%;
   transform:translateX(-50%);
   width:min(90%,420px);
   padding:24px;
@@ -100,17 +198,21 @@ body{
   gap:12px;
 }
 .start-app{
-  border:0;border-radius:15px;
+  border:0;
+  border-radius:15px;
   padding:15px 5px;
-  color:white;background:#ffffff0d;
-  cursor:pointer;font-size:13px;
+  color:white;
+  background:#ffffff0d;
+  cursor:pointer;
+  font-size:13px;
 }
 .start-app:hover{background:#ffffff25}
 .start-app div{font-size:27px;margin-bottom:8px}
 .window{
   display:none;
   position:absolute;
-  top:50%;left:50%;
+  top:50%;
+  left:50%;
   transform:translate(-50%,-50%);
   width:min(90%,500px);
   min-height:250px;
@@ -122,32 +224,63 @@ body{
   overflow:hidden;
 }
 .window-head{
-  height:55px;padding:17px;
+  height:55px;
+  padding:17px;
   background:#ffffff0b;
-  display:flex;justify-content:space-between;
+  display:flex;
+  justify-content:space-between;
   align-items:center;
   font-weight:bold;
 }
 .close{
-  background:#ffffff15;color:white;
-  border:0;border-radius:8px;
-  padding:7px 12px;cursor:pointer;
+  background:#ffffff15;
+  color:white;
+  border:0;
+  border-radius:8px;
+  padding:7px 12px;
+  cursor:pointer;
 }
 .window-content{padding:24px}
 .setting{
   background:#ffffff10;
-  border-radius:12px;padding:15px;
+  border-radius:12px;
+  padding:15px;
   margin:10px 0;
 }
-@media(max-width:500px){
+@media(max-width:700px){
   .clock{right:12px;top:25px;bottom:auto}
   .taskbar{gap:5px;height:60px}
   .task{width:42px}
 }
 </style>
 </head>
+
 <body>
-<div class="desktop">
+
+<!-- ЭКРАН ЗАГРУЗКИ -->
+<div id="bootScreen">
+  <div class="boot-logo">Uchi <span>OS</span></div>
+  <div class="boot-subtitle">Подготавливаем систему...</div>
+  <div class="loader"><div class="loader-bar"></div></div>
+  <div class="boot-version">Uchi OS • Version 0.2 Prototype</div>
+</div>
+
+<!-- ПРОВЕРКА УСТРОЙСТВА -->
+<div id="deviceWarning">
+  <div class="warning-content">
+    <div class="warning-icon">💻</div>
+    <h1>Устройство не поддерживается</h1>
+    <p>
+      Uchi OS предназначена для компьютеров.
+      Откройте систему на ПК или ноутбуке.
+    </p>
+    <div class="warning-logo">Uchi OS</div>
+  </div>
+</div>
+
+<!-- РАБОЧИЙ СТОЛ -->
+<div class="desktop" id="desktop">
+
   <div class="logo">Uchi <span>OS</span></div>
 
   <div class="icons">
@@ -173,7 +306,10 @@ body{
   </div>
 
   <div class="window" id="files">
-    <div class="window-head">📁 Файловый менеджер <button class="close" onclick="closeApps()">✕</button></div>
+    <div class="window-head">
+      📁 Файловый менеджер
+      <button class="close" onclick="closeApps()">✕</button>
+    </div>
     <div class="window-content">
       <h3>Мои файлы</h3>
       <div class="setting">📂 Документы</div>
@@ -185,20 +321,26 @@ body{
   </div>
 
   <div class="window" id="settings">
-    <div class="window-head">⚙️ Настройки <button class="close" onclick="closeApps()">✕</button></div>
+    <div class="window-head">
+      ⚙️ Настройки
+      <button class="close" onclick="closeApps()">✕</button>
+    </div>
     <div class="window-content">
       <h3>Персонализация</h3>
       <div class="setting">🎨 Оформление Uchi OS</div>
       <button class="start-app" onclick="changeTheme()">🌙 Сменить фон</button>
-      <div class="setting">Версия системы: 0.1 Prototype</div>
+      <div class="setting">Версия системы: 0.2 Prototype</div>
     </div>
   </div>
 
   <div class="window" id="about">
-    <div class="window-head">💻 О системе <button class="close" onclick="closeApps()">✕</button></div>
+    <div class="window-head">
+      💻 О системе
+      <button class="close" onclick="closeApps()">✕</button>
+    </div>
     <div class="window-content">
       <h1>Uchi OS</h1>
-      <p>Версия 0.1 Prototype</p>
+      <p>Версия 0.2 Prototype</p>
       <p>Наша собственная тестовая система.</p>
       <p style="color:var(--muted)">Created by Dimonix</p>
     </div>
@@ -215,31 +357,70 @@ body{
     <button class="task" onclick="openApp('settings')">⚙️</button>
     <button class="task" onclick="openApp('about')">💻</button>
   </div>
+
 </div>
 
 <script>
+/* ПРОВЕРКА ПК */
+function isDesktop(){
+  const ua = navigator.userAgent || "";
+  const mobileUA = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua);
+
+  const wideScreen = window.innerWidth >= 700;
+  const desktopPointer =
+    window.matchMedia("(any-pointer: fine)").matches ||
+    window.matchMedia("(hover: hover)").matches;
+
+  return !mobileUA && wideScreen && desktopPointer;
+}
+
+/* ЗАПУСК */
+window.addEventListener("load",()=>{
+  setTimeout(()=>{
+    document.getElementById("bootScreen").style.display="none";
+
+    if(isDesktop()){
+      document.getElementById("desktop").style.display="block";
+      updateClock();
+      setInterval(updateClock,1000);
+    }else{
+      document.getElementById("deviceWarning").style.display="flex";
+    }
+  },2200);
+});
+
+/* ЧАСЫ */
 function updateClock(){
   const now=new Date();
   document.getElementById('time').textContent=
-    now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+    now.toLocaleTimeString('ru-RU',{
+      hour:'2-digit',
+      minute:'2-digit'
+    });
   document.getElementById('date').textContent=
     now.toLocaleDateString('ru-RU');
 }
-updateClock();
-setInterval(updateClock,1000);
 
+/* МЕНЮ ПУСК */
 function toggleStart(){
   const menu=document.getElementById('startMenu');
-  menu.style.display=menu.style.display==='block'?'none':'block';
+  menu.style.display=
+    menu.style.display==='block'?'none':'block';
 }
+
+/* ПРИЛОЖЕНИЯ */
 function closeApps(){
-  document.querySelectorAll('.window').forEach(w=>w.style.display='none');
+  document.querySelectorAll('.window').forEach(w=>{
+    w.style.display='none';
+  });
   document.getElementById('startMenu').style.display='none';
 }
 function openApp(id){
   closeApps();
   document.getElementById(id).style.display='block';
 }
+
+/* ОБОИ */
 let theme=0;
 function changeTheme(){
   const backgrounds=[
@@ -251,5 +432,6 @@ function changeTheme(){
   document.querySelector('.desktop').style.background=backgrounds[theme];
 }
 </script>
+
 </body>
 </html>
