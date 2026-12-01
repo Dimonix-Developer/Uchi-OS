@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -6,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111318">
 <title>Uchi OS</title>
-  <link rel="stylesheet" href="./css/system.css">
+
+<link rel="stylesheet" href="./css/system.css">
 
 <script src="./js/system.js" defer></script>
 <script src="./js/desktop.js" defer></script>
@@ -22,7 +22,9 @@
   --text:#f2eff7;
   --muted:#aaa6b2;
 }
+
 *{box-sizing:border-box}
+
 body{
   margin:0;
   height:100vh;
@@ -45,17 +47,21 @@ body{
     radial-gradient(ellipse at 50% 40%,#423568 0%,transparent 55%),
     #111318;
 }
+
 .boot-logo{
   font-size:48px;
   font-weight:bold;
   letter-spacing:2px;
 }
+
 .boot-logo span{color:var(--primary)}
+
 .boot-subtitle{
   margin-top:12px;
   color:var(--muted);
   font-size:14px;
 }
+
 .loader{
   width:210px;
   height:5px;
@@ -64,6 +70,7 @@ body{
   border-radius:20px;
   background:#ffffff20;
 }
+
 .loader-bar{
   width:35%;
   height:100%;
@@ -71,10 +78,12 @@ body{
   background:var(--primary);
   animation:loading 1.4s ease-in-out infinite;
 }
+
 @keyframes loading{
   0%{transform:translateX(-110%)}
   100%{transform:translateX(310%)}
 }
+
 .boot-version{
   position:absolute;
   bottom:25px;
@@ -94,13 +103,16 @@ body{
   text-align:center;
   padding:25px;
 }
+
 .warning-content{max-width:400px}
 .warning-icon{font-size:65px}
 .warning-content h1{font-size:27px}
+
 .warning-content p{
   color:var(--muted);
   line-height:1.6;
 }
+
 .warning-logo{
   color:var(--primary);
   font-weight:bold;
@@ -117,6 +129,7 @@ body{
     radial-gradient(ellipse at 20% 80%,#273d6a 0%,transparent 50%),
     linear-gradient(135deg,#171927,#111318);
 }
+
 .logo{
   position:absolute;
   top:25px;
@@ -125,7 +138,9 @@ body{
   font-weight:bold;
   letter-spacing:1px;
 }
+
 .logo span{color:var(--primary)}
+
 .icons{
   position:absolute;
   top:90px;
@@ -133,6 +148,7 @@ body{
   display:grid;
   gap:22px;
 }
+
 .app-icon{
   width:80px;
   text-align:center;
@@ -141,9 +157,11 @@ body{
   padding:10px 4px;
   border-radius:12px;
 }
+
 .app-icon:hover{background:#ffffff20}
 .app-icon div{font-size:32px;margin-bottom:8px}
 
+/* ПАНЕЛЬ ЗАДАЧ */
 .taskbar{
   position:absolute;
   bottom:12px;
@@ -161,6 +179,7 @@ body{
   gap:13px;
   padding:8px;
 }
+
 .task{
   border:0;
   background:transparent;
@@ -171,11 +190,14 @@ body{
   height:46px;
   border-radius:13px;
 }
+
 .task:hover{background:#ffffff20}
+
 .start{
   background:var(--primary);
   color:#381e72;
 }
+
 .clock{
   position:absolute;
   right:20px;
@@ -183,6 +205,8 @@ body{
   text-align:right;
   font-size:14px;
 }
+
+/* МЕНЮ ПУСК */
 #startMenu{
   display:none;
   position:absolute;
@@ -197,12 +221,15 @@ body{
   backdrop-filter:blur(30px);
   box-shadow:0 15px 60px #0008;
 }
+
 #startMenu h2{margin-top:0}
+
 .start-grid{
   display:grid;
   grid-template-columns:repeat(3,1fr);
   gap:12px;
 }
+
 .start-app{
   border:0;
   border-radius:15px;
@@ -212,8 +239,11 @@ body{
   cursor:pointer;
   font-size:13px;
 }
+
 .start-app:hover{background:#ffffff25}
 .start-app div{font-size:27px;margin-bottom:8px}
+
+/* ОКНА */
 .window{
   display:none;
   position:absolute;
@@ -229,6 +259,7 @@ body{
   box-shadow:0 20px 70px #0009;
   overflow:hidden;
 }
+
 .window-head{
   height:55px;
   padding:17px;
@@ -238,6 +269,7 @@ body{
   align-items:center;
   font-weight:bold;
 }
+
 .close{
   background:#ffffff15;
   color:white;
@@ -246,16 +278,101 @@ body{
   padding:7px 12px;
   cursor:pointer;
 }
+
 .window-content{padding:24px}
+
 .setting{
   background:#ffffff10;
   border-radius:12px;
   padding:15px;
   margin:10px 0;
 }
+
+/* ЦЕНТР УВЕДОМЛЕНИЙ */
+.notification-center{
+  display:none;
+  position:absolute;
+  right:18px;
+  bottom:88px;
+  width:min(92%,360px);
+  max-height:70vh;
+  overflow:auto;
+  padding:18px;
+  border:1px solid #ffffff25;
+  border-radius:22px;
+  background:#25252df2;
+  backdrop-filter:blur(25px);
+  box-shadow:0 15px 60px #0009;
+  z-index:50;
+}
+
+.notification-center h2{
+  margin:0 0 14px;
+}
+
+.quick-settings{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:9px;
+  margin-bottom:16px;
+}
+
+.quick-setting{
+  border:1px solid #ffffff20;
+  border-radius:13px;
+  padding:12px;
+  color:var(--text);
+  background:#ffffff10;
+  cursor:pointer;
+  text-align:left;
+}
+
+.quick-setting.active{
+  color:#381e72;
+  background:var(--primary);
+}
+
+.notification-card{
+  padding:13px;
+  margin:9px 0;
+  border-radius:13px;
+  background:#ffffff10;
+  line-height:1.45;
+}
+
+.notification-card small{
+  color:var(--muted);
+}
+
+.notification-actions{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-top:12px;
+}
+
+.notification-actions button{
+  border:0;
+  border-radius:10px;
+  padding:8px 11px;
+  color:var(--text);
+  background:#ffffff18;
+  cursor:pointer;
+}
+
 @media(max-width:700px){
-  .clock{right:12px;top:25px;bottom:auto}
-  .taskbar{gap:5px;height:60px}
+  .clock{
+    right:12px;
+    top:25px;
+    bottom:auto;
+  }
+
+  .taskbar{
+    gap:5px;
+    height:60px;
+  }
+
   .task{width:42px}
 }
 </style>
@@ -293,9 +410,11 @@ body{
     <div class="app-icon" onclick="openApp('files')">
       <div>📁</div>Файлы
     </div>
+
     <div class="app-icon" onclick="openApp('settings')">
       <div>⚙️</div>Настройки
     </div>
+
     <div class="app-icon" onclick="openApp('about')">
       <div>💻</div>О системе
     </div>
@@ -304,10 +423,63 @@ body{
   <div id="startMenu">
     <h2>Привет! 👋</h2>
     <p style="color:var(--muted)">Приложения Uchi OS</p>
+
     <div class="start-grid">
-      <button class="start-app" onclick="openApp('files')"><div>📁</div>Файлы</button>
-      <button class="start-app" onclick="openApp('settings')"><div>⚙️</div>Настройки</button>
-      <button class="start-app" onclick="openApp('about')"><div>💻</div>О системе</button>
+      <button class="start-app" onclick="openApp('files')">
+        <div>📁</div>Файлы
+      </button>
+
+      <button class="start-app" onclick="openApp('settings')">
+        <div>⚙️</div>Настройки
+      </button>
+
+      <button class="start-app" onclick="openApp('about')">
+        <div>💻</div>О системе
+      </button>
+    </div>
+  </div>
+
+  <!-- ЦЕНТР УВЕДОМЛЕНИЙ -->
+  <div class="notification-center" id="notificationCenter">
+    <h2>Уведомления</h2>
+
+    <div class="quick-settings">
+      <button class="quick-setting active"
+        onclick="toggleQuickSetting(this)">
+        📶 Wi-Fi
+      </button>
+
+      <button class="quick-setting active"
+        onclick="toggleQuickSetting(this)">
+        🔵 Bluetooth
+      </button>
+
+      <button class="quick-setting"
+        onclick="toggleQuickSetting(this)">
+        🌙 Не беспокоить
+      </button>
+
+      <button class="quick-setting"
+        onclick="toggleQuickSetting(this)">
+        ✈️ Авиарежим
+      </button>
+    </div>
+
+    <div id="notificationList">
+      <div class="notification-card">
+        <strong>Добро пожаловать в Uchi OS!</strong><br>
+        <small>Система готова к работе</small>
+      </div>
+    </div>
+
+    <div class="notification-actions">
+      <small style="color:var(--muted)">
+        Центр уведомлений
+      </small>
+
+      <button onclick="clearNotifications()">
+        Очистить
+      </button>
     </div>
   </div>
 
@@ -316,13 +488,16 @@ body{
       📁 Файловый менеджер
       <button class="close" onclick="closeApps()">✕</button>
     </div>
+
     <div class="window-content">
       <h3>Мои файлы</h3>
       <div class="setting">📂 Документы</div>
       <div class="setting">🖼️ Изображения</div>
       <div class="setting">🎵 Музыка</div>
       <div class="setting">⬇️ Загрузки</div>
-      <p style="color:var(--muted)">Демонстрационный файловый менеджер</p>
+      <p style="color:var(--muted)">
+        Демонстрационный файловый менеджер
+      </p>
     </div>
   </div>
 
@@ -331,10 +506,13 @@ body{
       ⚙️ Настройки
       <button class="close" onclick="closeApps()">✕</button>
     </div>
+
     <div class="window-content">
       <h3>Персонализация</h3>
       <div class="setting">🎨 Оформление Uchi OS</div>
-      <button class="start-app" onclick="changeTheme()">🌙 Сменить фон</button>
+      <button class="start-app" onclick="changeTheme()">
+        🌙 Сменить фон
+      </button>
       <div class="setting">Версия системы: 0.2 Prototype</div>
     </div>
   </div>
@@ -344,6 +522,7 @@ body{
       💻 О системе
       <button class="close" onclick="closeApps()">✕</button>
     </div>
+
     <div class="window-content">
       <h1>Uchi OS</h1>
       <p>Версия 0.2 Prototype</p>
@@ -362,6 +541,9 @@ body{
     <button class="task" onclick="openApp('files')">📁</button>
     <button class="task" onclick="openApp('settings')">⚙️</button>
     <button class="task" onclick="openApp('about')">💻</button>
+    <button class="task"
+      onclick="toggleNotificationCenter()"
+      title="Уведомления">🔔</button>
   </div>
 
 </div>
@@ -373,6 +555,7 @@ function isDesktop(){
   const mobileUA = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua);
 
   const wideScreen = window.innerWidth >= 700;
+
   const desktopPointer =
     window.matchMedia("(any-pointer: fine)").matches ||
     window.matchMedia("(hover: hover)").matches;
@@ -398,11 +581,13 @@ window.addEventListener("load",()=>{
 /* ЧАСЫ */
 function updateClock(){
   const now=new Date();
+
   document.getElementById('time').textContent=
     now.toLocaleTimeString('ru-RU',{
       hour:'2-digit',
       minute:'2-digit'
     });
+
   document.getElementById('date').textContent=
     now.toLocaleDateString('ru-RU');
 }
@@ -410,6 +595,7 @@ function updateClock(){
 /* МЕНЮ ПУСК */
 function toggleStart(){
   const menu=document.getElementById('startMenu');
+
   menu.style.display=
     menu.style.display==='block'?'none':'block';
 }
@@ -419,26 +605,62 @@ function closeApps(){
   document.querySelectorAll('.window').forEach(w=>{
     w.style.display='none';
   });
+
   document.getElementById('startMenu').style.display='none';
 }
+
 function openApp(id){
-  if (typeof UchiApps !== "undefined") {
+  document.getElementById("notificationCenter").style.display="none";
+
+  if(typeof UchiApps !== "undefined"){
     UchiApps.launch(id);
-  } else {
+  }else{
     console.error("Uchi OS: менеджер приложений не загружен");
   }
 }
 
+/* ЦЕНТР УВЕДОМЛЕНИЙ */
+function toggleNotificationCenter(){
+  const panel=document.getElementById("notificationCenter");
+  const isOpen=panel.style.display==="block";
+
+  closeApps();
+  panel.style.display=isOpen?"none":"block";
+}
+
+function toggleQuickSetting(button){
+  button.classList.toggle("active");
+}
+
+function clearNotifications(){
+  document.getElementById("notificationList").innerHTML=
+    '<div class="notification-card"><small>Новых уведомлений нет</small></div>';
+}
+
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"){
+    const panel=document.getElementById("notificationCenter");
+
+    if(panel){
+      panel.style.display="none";
+    }
+  }
+});
+
 /* ОБОИ */
 let theme=0;
+
 function changeTheme(){
   const backgrounds=[
     'radial-gradient(ellipse at 70% 30%,#51417d,transparent 48%),linear-gradient(135deg,#171927,#111318)',
     'radial-gradient(ellipse at 30% 30%,#276b82,transparent 50%),linear-gradient(135deg,#101d2b,#111318)',
     'radial-gradient(ellipse at 70% 30%,#82415f,transparent 48%),linear-gradient(135deg,#291722,#111318)'
   ];
+
   theme=(theme+1)%backgrounds.length;
-  document.querySelector('.desktop').style.background=backgrounds[theme];
+
+  document.querySelector('.desktop').style.background=
+    backgrounds[theme];
 }
 </script>
 
