@@ -120,6 +120,10 @@ const UchiApps = {
       UchiStore.init();
       UchiWindow.open("uchiStore");
     }
+         if (id === "chatly") {
+      UchiChatly.init();
+      UchiWindow.open("chatly");
+    }
 
     return true;
   }
