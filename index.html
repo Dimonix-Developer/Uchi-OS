@@ -361,6 +361,62 @@ body{
   cursor:pointer;
 }
 
+/* ЭКРАН БЛОКИРОВКИ И ВЫКЛЮЧЕНИЯ */
+.lock-screen,
+.shutdown-screen{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:2000;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  text-align:center;
+  background:
+    radial-gradient(ellipse at 50% 35%,#51417d,transparent 55%),
+    linear-gradient(135deg,#171927,#090a10);
+}
+
+.lock-screen h1{
+  font-size:clamp(65px,12vw,110px);
+  margin:0;
+}
+
+.lock-screen p{
+  color:#d0bcff;
+  font-size:20px;
+}
+
+.lock-screen h2{
+  margin-top:25px;
+}
+
+.lock-screen button,
+.shutdown-screen button{
+  margin-top:25px;
+  padding:14px 28px;
+  border:0;
+  border-radius:14px;
+  background:#d0bcff;
+  color:#381e72;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.lock-screen button:hover,
+.shutdown-screen button:hover{
+  filter:brightness(1.12);
+}
+
+.shutdown-screen h1{
+  font-size:36px;
+}
+
+.shutdown-screen p{
+  color:#aaa6b2;
+}
+
 @media(max-width:700px){
   .clock{
     right:12px;
@@ -399,6 +455,21 @@ body{
     </p>
     <div class="warning-logo">Uchi OS</div>
   </div>
+</div>
+
+<!-- ЭКРАН БЛОКИРОВКИ -->
+<div class="lock-screen" id="lockScreen">
+  <h1 id="lockTime">00:00</h1>
+  <p id="lockDate">01.12.2026</p>
+  <h2>Uchi OS</h2>
+  <button onclick="unlockSystem()">🔓 Разблокировать</button>
+</div>
+
+<!-- ЭКРАН ВЫКЛЮЧЕНИЯ -->
+<div class="shutdown-screen" id="shutdownScreen">
+  <h1>⏻ Uchi OS</h1>
+  <p>Система выключена</p>
+  <button onclick="restartSystem()">Включить систему</button>
 </div>
 
 <!-- РАБОЧИЙ СТОЛ -->
@@ -544,6 +615,12 @@ body{
     <button class="task"
       onclick="toggleNotificationCenter()"
       title="Уведомления">🔔</button>
+    <button class="task"
+      onclick="lockSystem()"
+      title="Заблокировать">🔒</button>
+    <button class="task"
+      onclick="shutdownSystem()"
+      title="Выключить">⏻</button>
   </div>
 
 </div>
@@ -637,6 +714,57 @@ function clearNotifications(){
     '<div class="notification-card"><small>Новых уведомлений нет</small></div>';
 }
 
+/* БЛОКИРОВКА И ВЫКЛЮЧЕНИЕ */
+function lockSystem(){
+  closeApps();
+
+  document.getElementById("notificationCenter").style.display="none";
+
+  updateLockClock();
+
+  document.getElementById("lockScreen").style.display="flex";
+}
+
+function unlockSystem(){
+  document.getElementById("lockScreen").style.display="none";
+}
+
+function updateLockClock(){
+  const now=new Date();
+
+  document.getElementById("lockTime").textContent=
+    now.toLocaleTimeString("ru-RU",{
+      hour:"2-digit",
+      minute:"2-digit"
+    });
+
+  document.getElementById("lockDate").textContent=
+    now.toLocaleDateString("ru-RU",{
+      weekday:"long",
+      day:"numeric",
+      month:"long"
+    });
+}
+
+function shutdownSystem(){
+  closeApps();
+
+  document.getElementById("notificationCenter").style.display="none";
+  document.getElementById("lockScreen").style.display="none";
+  document.getElementById("shutdownScreen").style.display="flex";
+}
+
+function restartSystem(){
+  location.reload();
+}
+
+setInterval(()=>{
+  if(document.getElementById("lockScreen")){
+    updateLockClock();
+  }
+},1000);
+
+/* КЛАВИША ESC */
 document.addEventListener("keydown",event=>{
   if(event.key==="Escape"){
     const panel=document.getElementById("notificationCenter");
