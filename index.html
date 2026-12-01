@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111318">
+<title>Uchi OS</title>
+<style>
+:root {
+  --bg:#111318;
+  --surface:#202127;
+  --surface2:#292a31;
+  --primary:#d0bcff;
+  --text:#f2eff7;
+  --muted:#aaa6b2;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  height:100vh;
+  overflow:hidden;
+  font-family:Arial,sans-serif;
+  color:var(--text);
+  background:var(--bg);
+}
+.desktop{
+  height:100vh;
+  position:relative;
+  background:
+  radial-gradient(ellipse at 70% 30%,#51417d 0%,transparent 48%),
+  radial-gradient(ellipse at 20% 80%,#273d6a 0%,transparent 50%),
+  linear-gradient(135deg,#171927,#111318);
+}
+.logo{
+  position:absolute;
+  top:25px;left:28px;
+  font-size:23px;font-weight:bold;
+  letter-spacing:1px;
+}
+.logo span{color:var(--primary)}
+.icons{
+  position:absolute;
+  top:90px;left:20px;
+  display:grid;gap:22px;
+}
+.app-icon{
+  width:80px;text-align:center;
+  cursor:pointer;font-size:13px;
+  padding:10px 4px;border-radius:12px;
+}
+.app-icon:hover{background:#ffffff20}
+.app-icon div{font-size:32px;margin-bottom:8px}
+.taskbar{
+  position:absolute;
+  bottom:12px;left:50%;
+  transform:translateX(-50%);
+  width:min(95%,650px);
+  height:65px;
+  border:1px solid #ffffff25;
+  border-radius:20px;
+  background:#24242bdc;
+  backdrop-filter:blur(25px);
+  display:flex;align-items:center;
+  justify-content:center;gap:13px;
+  padding:8px;
+}
+.task{
+  border:0;background:transparent;
+  color:white;font-size:27px;
+  cursor:pointer;width:46px;height:46px;
+  border-radius:13px;
+}
+.task:hover{background:#ffffff20}
+.start{
+  background:var(--primary);
+  color:#381e72;
+}
+.clock{
+  position:absolute;right:20px;bottom:28px;
+  text-align:right;font-size:14px;
+}
+#startMenu{
+  display:none;
+  position:absolute;
+  bottom:88px;left:50%;
+  transform:translateX(-50%);
+  width:min(90%,420px);
+  padding:24px;
+  border-radius:25px;
+  background:#25252ded;
+  border:1px solid #ffffff25;
+  backdrop-filter:blur(30px);
+  box-shadow:0 15px 60px #0008;
+}
+#startMenu h2{margin-top:0}
+.start-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+.start-app{
+  border:0;border-radius:15px;
+  padding:15px 5px;
+  color:white;background:#ffffff0d;
+  cursor:pointer;font-size:13px;
+}
+.start-app:hover{background:#ffffff25}
+.start-app div{font-size:27px;margin-bottom:8px}
+.window{
+  display:none;
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:min(90%,500px);
+  min-height:250px;
+  background:#25252df2;
+  border:1px solid #ffffff30;
+  border-radius:22px;
+  backdrop-filter:blur(25px);
+  box-shadow:0 20px 70px #0009;
+  overflow:hidden;
+}
+.window-head{
+  height:55px;padding:17px;
+  background:#ffffff0b;
+  display:flex;justify-content:space-between;
+  align-items:center;
+  font-weight:bold;
+}
+.close{
+  background:#ffffff15;color:white;
+  border:0;border-radius:8px;
+  padding:7px 12px;cursor:pointer;
+}
+.window-content{padding:24px}
+.setting{
+  background:#ffffff10;
+  border-radius:12px;padding:15px;
+  margin:10px 0;
+}
+@media(max-width:500px){
+  .clock{right:12px;top:25px;bottom:auto}
+  .taskbar{gap:5px;height:60px}
+  .task{width:42px}
+}
+</style>
+</head>
+<body>
+<div class="desktop">
+  <div class="logo">Uchi <span>OS</span></div>
+
+  <div class="icons">
+    <div class="app-icon" onclick="openApp('files')">
+      <div>📁</div>Файлы
+    </div>
+    <div class="app-icon" onclick="openApp('settings')">
+      <div>⚙️</div>Настройки
+    </div>
+    <div class="app-icon" onclick="openApp('about')">
+      <div>💻</div>О системе
+    </div>
+  </div>
+
+  <div id="startMenu">
+    <h2>Привет! 👋</h2>
+    <p style="color:var(--muted)">Приложения Uchi OS</p>
+    <div class="start-grid">
+      <button class="start-app" onclick="openApp('files')"><div>📁</div>Файлы</button>
+      <button class="start-app" onclick="openApp('settings')"><div>⚙️</div>Настройки</button>
+      <button class="start-app" onclick="openApp('about')"><div>💻</div>О системе</button>
+    </div>
+  </div>
+
+  <div class="window" id="files">
+    <div class="window-head">📁 Файловый менеджер <button class="close" onclick="closeApps()">✕</button></div>
+    <div class="window-content">
+      <h3>Мои файлы</h3>
+      <div class="setting">📂 Документы</div>
+      <div class="setting">🖼️ Изображения</div>
+      <div class="setting">🎵 Музыка</div>
+      <div class="setting">⬇️ Загрузки</div>
+      <p style="color:var(--muted)">Демонстрационный файловый менеджер</p>
+    </div>
+  </div>
+
+  <div class="window" id="settings">
+    <div class="window-head">⚙️ Настройки <button class="close" onclick="closeApps()">✕</button></div>
+    <div class="window-content">
+      <h3>Персонализация</h3>
+      <div class="setting">🎨 Оформление Uchi OS</div>
+      <button class="start-app" onclick="changeTheme()">🌙 Сменить фон</button>
+      <div class="setting">Версия системы: 0.1 Prototype</div>
+    </div>
+  </div>
+
+  <div class="window" id="about">
+    <div class="window-head">💻 О системе <button class="close" onclick="closeApps()">✕</button></div>
+    <div class="window-content">
+      <h1>Uchi OS</h1>
+      <p>Версия 0.1 Prototype</p>
+      <p>Наша собственная тестовая система.</p>
+      <p style="color:var(--muted)">Created by Dimonix</p>
+    </div>
+  </div>
+
+  <div class="clock">
+    <div id="time">00:00</div>
+    <div id="date">01.12.2026</div>
+  </div>
+
+  <div class="taskbar">
+    <button class="task start" onclick="toggleStart()">⊞</button>
+    <button class="task" onclick="openApp('files')">📁</button>
+    <button class="task" onclick="openApp('settings')">⚙️</button>
+    <button class="task" onclick="openApp('about')">💻</button>
+  </div>
+</div>
+
+<script>
+function updateClock(){
+  const now=new Date();
+  document.getElementById('time').textContent=
+    now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('date').textContent=
+    now.toLocaleDateString('ru-RU');
+}
+updateClock();
+setInterval(updateClock,1000);
+
+function toggleStart(){
+  const menu=document.getElementById('startMenu');
+  menu.style.display=menu.style.display==='block'?'none':'block';
+}
+function closeApps(){
+  document.querySelectorAll('.window').forEach(w=>w.style.display='none');
+  document.getElementById('startMenu').style.display='none';
+}
+function openApp(id){
+  closeApps();
+  document.getElementById(id).style.display='block';
+}
+let theme=0;
+function changeTheme(){
+  const backgrounds=[
+    'radial-gradient(ellipse at 70% 30%,#51417d,transparent 48%),linear-gradient(135deg,#171927,#111318)',
+    'radial-gradient(ellipse at 30% 30%,#276b82,transparent 50%),linear-gradient(135deg,#101d2b,#111318)',
+    'radial-gradient(ellipse at 70% 30%,#82415f,transparent 48%),linear-gradient(135deg,#291722,#111318)'
+  ];
+  theme=(theme+1)%backgrounds.length;
+  document.querySelector('.desktop').style.background=backgrounds[theme];
+}
+</script>
+</body>
+</html>
