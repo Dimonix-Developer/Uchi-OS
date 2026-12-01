@@ -383,3 +383,149 @@ const UchiSettings = {
 };
 
 console.log("Uchi OS 0.5 loaded!");
+
+/* Uchi OS — Uchi Browser */
+
+(() => {
+  const HOME = "https://www.google.com/";
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const desktop = document.getElementById("desktop");
+    if (!desktop) return;
+
+    const icons = document.querySelector(".icons");
+    const startGrid = document.querySelector(".start-grid");
+
+    function openBrowser() {
+      if (typeof UchiDesktop !== "undefined") {
+        UchiDesktop.openWindow("uchiBrowser");
+      }
+    }
+
+    if (icons && !document.getElementById("browserDesktopIcon")) {
+      const icon = document.createElement("div");
+      icon.className = "app-icon";
+      icon.id = "browserDesktopIcon";
+      icon.innerHTML = "<div>🌐</div>Uchi Browser";
+      icon.addEventListener("click", openBrowser);
+      icons.appendChild(icon);
+    }
+
+    if (startGrid && !document.getElementById("browserStartButton")) {
+      const button = document.createElement("button");
+      button.className = "start-app";
+      button.id = "browserStartButton";
+      button.textContent = "🌐 Uchi Browser";
+      button.addEventListener("click", openBrowser);
+      startGrid.appendChild(button);
+    }
+
+    if (document.getElementById("uchiBrowser")) return;
+
+    const win = document.createElement("div");
+    win.className = "window";
+    win.id = "uchiBrowser";
+    win.style.width = "min(1100px, 95%)";
+    win.style.height = "min(750px, 85vh)";
+    win.style.minHeight = "450px";
+
+    win.innerHTML = `
+      <div class="window-head">🌐 Uchi Browser</div>
+      <div class="window-content"
+        style="padding:0;display:flex;flex-direction:column;height:calc(100% - 45px)">
+
+        <div style="display:flex;gap:6px;padding:9px;background:#20232d;flex-wrap:wrap">
+          <button id="browserBack">◀</button>
+          <button id="browserForward">▶</button>
+          <button id="browserReload">🔄</button>
+          <button id="browserHome">🏠</button>
+          <input id="browserAddress" type="text"
+            placeholder="Введите адрес сайта..."
+            style="flex:1;min-width:120px;padding:9px;border-radius:8px;border:1px solid #555;background:#111;color:white">
+          <button id="browserGo">Перейти</button>
+        </div>
+
+        <div id="browserNotice"
+          style="padding:6px 10px;background:#303746;color:#ddd;font-size:12px">
+          Добро пожаловать в Uchi Browser!
+        </div>
+
+        <iframe id="browserFrame"
+          title="Uchi Browser"
+          style="flex:1;width:100%;border:0;background:white"
+          referrerpolicy="no-referrer">
+        </iframe>
+      </div>
+    `;
+
+    desktop.appendChild(win);
+
+    const frame = win.querySelector("#browserFrame");
+    const address = win.querySelector("#browserAddress");
+    const notice = win.querySelector("#browserNotice");
+
+    let history = [];
+    let historyIndex = -1;
+
+    function navigate(value, save = true) {
+      let url = value.trim();
+      if (!url) return;
+
+      if (!/^https?:\/\//i.test(url)) {
+        if (url.includes(".") && !url.includes(" ")) {
+          url = "https://" + url;
+        } else {
+          url = "https://www.google.com/search?q=" + encodeURIComponent(url);
+        }
+      }
+
+      try {
+        new URL(url);
+      } catch {
+        notice.textContent = "Не удалось распознать адрес.";
+        return;
+      }
+
+      if (save) {
+        history = history.slice(0, historyIndex + 1);
+        history.push(url);
+        historyIndex++;
+      }
+
+      address.value = url;
+      frame.src = url;
+      notice.textContent = "Загружается: " + url;
+    }
+
+    win.querySelector("#browserGo").onclick = () => navigate(address.value);
+    address.addEventListener("keydown", event => {
+      if (event.key === "Enter") navigate(address.value);
+    });
+
+    win.querySelector("#browserHome").onclick = () => navigate(HOME);
+
+    win.querySelector("#browserReload").onclick = () => {
+      if (historyIndex >= 0) navigate(history[historyIndex], false);
+    };
+
+    win.querySelector("#browserBack").onclick = () => {
+      if (historyIndex > 0) {
+        historyIndex--;
+        navigate(history[historyIndex], false);
+      }
+    };
+
+    win.querySelector("#browserForward").onclick = () => {
+      if (historyIndex < history.length - 1) {
+        historyIndex++;
+        navigate(history[historyIndex], false);
+      }
+    };
+
+    frame.addEventListener("load", () => {
+      notice.textContent = "Страница загружена. Некоторые сайты могут запрещать встроенный просмотр.";
+    });
+
+    navigate(HOME);
+  });
+})();
