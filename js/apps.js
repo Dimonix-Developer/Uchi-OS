@@ -537,7 +537,46 @@ notice.after(externalButton);
     frame.addEventListener("load", () => {
       notice.textContent = "Страница загружена. Некоторые сайты могут запрещать встроенный просмотр.";
     });
+     // Домашняя страница Uchi Browser
+    frame.removeAttribute("src");
 
-    navigate(HOME);
+    const home = document.createElement("div");
+    home.style.cssText = `
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      background:#111827;
+      color:white;
+      padding:20px;
+      text-align:center;
+    `;
+
+    home.innerHTML = `
+      <div style="font-size:65px">🌐</div>
+      <h1>Uchi Browser</h1>
+      <p>Твой интернет — твои правила!</p>
+      <form id="uchiSearch" style="width:min(500px,100%);display:flex;gap:8px">
+        <input id="uchiSearchInput" placeholder="Поиск в Google..."
+          style="flex:1;min-width:0;padding:13px;border-radius:12px;border:0">
+        <button style="padding:12px;border:0;border-radius:12px">🔎</button>
+      </form>
+    `;
+
+    frame.style.display = "none";
+    frame.after(home);
+
+    home.querySelector("#uchiSearch").addEventListener("submit", event => {
+      event.preventDefault();
+      const query = home.querySelector("#uchiSearchInput").value.trim();
+      if (query) {
+        window.open(
+          "https://www.google.com/search?q=" + encodeURIComponent(query),
+          "_blank",
+          "noopener,noreferrer"
+        );
+      }
+    });
   });
 })();
