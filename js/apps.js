@@ -1137,36 +1137,684 @@ const UchiStoreGames = {
       let stars = 0;
       content.querySelector("#spaceCollect").onclick = () => {
         stars++;
-        content.querySelector("#spaceScore").textContent =
-          "⭐ Звёзды: " + stars;
-      };
+
+/* UCHI GAMES 2.0 — GAME ENGINE */
+
+const UchiStoreGames = {
+  frame: null,
+  keys: {},
+  cleanup: null,
+
+  launch(id) {
+    if (typeof UchiDesktop === "undefined") return;
+
+    // Останавливаем предыдущую игру
+    if (this.frame) cancelAnimationFrame(this.frame);
+    if (this.cleanup) this.cleanup();
+
+    this.frame = null;
+    this.cleanup = null;
+    this.keys = {};
+
+    let win = document.getElementById("uchiGameWindow");
+
+    if (!win) {
+      win = document.createElement("div");
+      win.id = "uchiGameWindow";
+      win.className = "window";
+      win.style.width = "min(950px,95%)";
+      win.style.height = "min(720px,90vh)";
+      win.innerHTML = `
+        <div class="window-head">🎮 Uchi Games</div>
+        <div class="window-content" id="uchiGameContent"
+          style="padding:15px;background:#111827;color:white;height:calc(100% - 45px);overflow:auto">
+        </div>
+      `;
+      document.getElementById("desktop").appendChild(win);
     }
 
-    if (id === "speed-racer") {
-      content.innerHTML = `
-        <h2>🏎️ Speed Racer</h2>
-        <p>Мини-гонка на скорость. Нажимай газ!</p>
-        <div style="padding:35px;text-align:center;background:#26344a;border-radius:15px;font-size:65px">
-          🏎️
+    const content = win.querySelector("#uchiGameContent");
+
+    const style = `
+      <style>
+        .ug-title {font-size:25px;margin:5px 0 8px}
+        .ug-info {color:#c5d0e3;margin:8px 0 15px}
+        .ug-canvas {
+          width:100%;height:auto;display:block;
+          background:#17243a;border-radius:14px;
+          border:1px solid #40516e;touch-action:none;
+        }
+        .ug-controls {
+          display:flex;gap:8px;flex-wrap:wrap;
+          justify-content:center;margin-top:13px;
+        }
+        .ug-btn {
+          border:0;border-radius:11px;padding:12px 17px;
+          background:#d0bcff;color:#381e72;
+          font-weight:bold;cursor:pointer;font-size:15px;
+        }
+        .ug-btn:active {transform:scale(.96)}
+        .ug-stat {
+          display:flex;gap:18px;flex-wrap:wrap;
+          padding:12px;background:#202d43;border-radius:12px;
+          margin:12px 0;font-weight:bold;
+        }
+        .ug-back {
+          background:#35435c;color:white;
+          margin-top:12px;
+        }
+        .ug-over {
+          text-align:center;padding:12px;
+          color:#ffcf80;font-weight:bold;
+        }
+        .ug-cube-scene {
+          height:330px;display:flex;align-items:center;
+          justify-content:center;perspective:800px;
+          background:radial-gradient(circle,#30496d,#101827);
+          border-radius:15px;overflow:hidden;
+          touch-action:none;
+        }
+        .ug-cube {
+          width:130px;height:130px;position:relative;
+          transform-style:preserve-3d;
+          transition:transform .08s linear;
+        }
+        .ug-face {
+          position:absolute;width:130px;height:130px;
+          border:2px solid #ffffff99;
+          display:flex;align-items:center;justify-content:center;
+          font-size:42px;font-weight:bold;
+          backface-visibility:visible;
+          box-sizing:border-box;
+        }
+        .ug-front {background:#745bda;transform:translateZ(65px)}
+        .ug-back-face {background:#267cba;transform:rotateY(180deg) translateZ(65px)}
+        .ug-right {background:#269e9a;transform:rotateY(90deg) translateZ(65px)}
+        .ug-left {background:#b36bce;transform:rotateY(-90deg) translateZ(65px)}
+        .ug-top {background:#d59a43;transform:rotateX(90deg) translateZ(65px)}
+        .ug-bottom {background:#4b9b61;transform:rotateX(-90deg) translateZ(65px)}
+      </style>
+    `;
+
+    const header = (name, description) => `
+      ${style}
+      <h2 class="ug-title">${name}</h2>
+      <p class="ug-info">${description}</p>
+    `;
+
+    const backButton = `
+      <button class="ug-btn ug-back" id="ugBack">← В магазин</button>
+    `;
+
+    const best = key => Number(localStorage.getItem(key) || 0);
+
+    const saveBest = (key, value) => {
+      if (value > best(key)) localStorage.setItem(key, value);
+    };
+
+    // PIXEL RUNNER
+    if (id === "pixel-runner") {
+      content.innerHTML = header(
+        "🏃 Pixel Runner",
+        "Прыгай через препятствия и набирай очки! Управление: пробел или кнопка."
+      ) + `
+        <div class="ug-stat">
+          <span id="runnerScore">⭐ 0</span>
+          <span id="runnerBest">🏆 Рекорд: ${best("ug-runner-best")}</span>
+          <span id="runnerStatus">Готов?</span>
         </div>
-        <div id="raceSpeed">Скорость: 0 км/ч</div>
-        <button id="raceGas">🏁 Газ!</button>
-        <button id="raceBrake">Тормоз</button>
+        <canvas id="ugCanvas" class="ug-canvas" width="800" height="360"></canvas>
+        <div class="ug-controls">
+          <button class="ug-btn" id="runnerJump">⬆ ПРЫЖОК</button>
+          <button class="ug-btn" id="runnerRestart">↻ ЗАНОВО</button>
+        </div>
+        ${backButton}
       `;
 
-      let speed = 0;
-      const label = content.querySelector("#raceSpeed");
+      const canvas = content.querySelector("#ugCanvas");
+      const ctx = canvas.getContext("2d");
+      const scoreLabel = content.querySelector("#runnerScore");
+      const bestLabel = content.querySelector("#runnerBest");
+      const status = content.querySelector("#runnerStatus");
 
-      content.querySelector("#raceGas").onclick = () => {
-        speed = Math.min(300, speed + 20);
-        label.textContent = "Скорость: " + speed + " км/ч";
+      let player, obstacles, score, speed, running, gameOver, lastTime;
+
+      function reset() {
+        player = {x:100,y:260,w:38,h:48,vy:0,ground:true};
+        obstacles = [];
+        score = 0;
+        speed = 5;
+        running = true;
+        gameOver = false;
+        lastTime = 0;
+        status.textContent = "Беги!";
+        scoreLabel.textContent = "⭐ 0";
+      }
+
+      function jump() {
+        if (gameOver) return;
+        if (player.ground) {
+          player.vy = -13;
+          player.ground = false;
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0,0,800,360);
+        ctx.fillStyle = "#182b45";
+        ctx.fillRect(0,0,800,360);
+
+        // Небо
+        ctx.fillStyle = "#ffffff";
+        for (let i=0;i<35;i++) {
+          const x=(i*127+score*0.2)%800;
+          const y=(i*53)%210;
+          ctx.fillRect(x,y,3,3);
+        }
+
+        // Земля
+        ctx.fillStyle="#315b45";
+        ctx.fillRect(0,310,800,50);
+        ctx.fillStyle="#73c77c";
+        ctx.fillRect(0,310,800,5);
+
+        // Игрок
+        ctx.font="43px sans-serif";
+        ctx.fillText("🏃",player.x,player.y+42);
+
+        // Препятствия
+        obstacles.forEach(o=>{
+          ctx.font="38px sans-serif";
+          ctx.fillText("🌵",o.x,310);
+        });
+
+        ctx.fillStyle="white";
+        ctx.font="18px sans-serif";
+        ctx.fillText("UCHI RUNNER",20,30);
+
+        if (gameOver) {
+          ctx.fillStyle="#00000099";
+          ctx.fillRect(0,0,800,360);
+          ctx.fillStyle="#ffffff";
+          ctx.font="bold 38px sans-serif";
+          ctx.textAlign="center";
+          ctx.fillText("ИГРА ОКОНЧЕНА",400,165);
+          ctx.font="21px sans-serif";
+          ctx.fillText("Нажми «Заново», чтобы попробовать ещё!",400,205);
+          ctx.textAlign="left";
+        }
+      }
+
+      function loop(time) {
+        if (!running) return;
+
+        const delta = Math.min((time-lastTime)/16.67 || 1, 2);
+        lastTime = time;
+
+        if (!gameOver) {
+          player.vy += 0.65*delta;
+          player.y += player.vy*delta;
+
+          if (player.y >= 260) {
+            player.y=260;
+            player.vy=0;
+            player.ground=true;
+          }
+
+          if (Math.random()<0.018*delta) {
+            obstacles.push({x:820});
+          }
+
+          obstacles.forEach(o=>o.x-=speed*delta);
+          obstacles=obstacles.filter(o=>o.x>-60);
+
+          score += delta*0.12;
+          speed = Math.min(10,5+score/100);
+
+          for (const o of obstacles) {
+            if (
+              player.x+30 > o.x+8 &&
+              player.x+5 < o.x+35 &&
+              player.y+40 > 270
+            ) {
+              gameOver=true;
+              saveBest("ug-runner-best",Math.floor(score));
+              bestLabel.textContent="🏆 Рекорд: "+best("ug-runner-best");
+              status.textContent="Столкновение!";
+            }
+          }
+
+          scoreLabel.textContent="⭐ "+Math.floor(score);
+        }
+
+        draw();
+        this.frame=requestAnimationFrame(loop);
+      }
+
+      const jumpButton=content.querySelector("#runnerJump");
+      jumpButton.onclick=jump;
+      content.querySelector("#runnerRestart").onclick=()=>{
+        reset();
+        cancelAnimationFrame(this.frame);
+        this.frame=requestAnimationFrame(t=>loop(t));
       };
 
-      content.querySelector("#raceBrake").onclick = () => {
-        speed = Math.max(0, speed - 30);
-        label.textContent = "Скорость: " + speed + " км/ч";
+      this.cleanup=()=>{
+        running=false;
+        cancelAnimationFrame(this.frame);
+        window.removeEventListener("keydown",keyHandler);
+        window.removeEventListener("keyup",keyUp);
+      };
+
+      const keyHandler=e=>{
+        if(e.code==="Space" || e.code==="ArrowUp") {
+          e.preventDefault();
+          jump();
+        }
+      };
+      const keyUp=()=>{};
+
+      window.addEventListener("keydown",keyHandler);
+      window.addEventListener("keyup",keyUp);
+
+      reset();
+      this.frame=requestAnimationFrame(t=>loop(t));
+    }
+
+    // CUBE EXPLORER
+    else if (id === "cube-explorer") {
+      content.innerHTML=header(
+        "🧊 Cube Explorer",
+        "Настоящий CSS 3D-куб. Вращай его кнопками или перетаскивай мышкой."
+      )+`
+        <div class="ug-cube-scene" id="cubeScene">
+          <div class="ug-cube" id="explorerCube">
+            <div class="ug-face ug-front">🌍</div>
+            <div class="ug-face ug-back-face">⭐</div>
+            <div class="ug-face ug-right">💎</div>
+            <div class="ug-face ug-left">🌙</div>
+            <div class="ug-face ug-top">☀️</div>
+            <div class="ug-face ug-bottom">🌌</div>
+          </div>
+        </div>
+        <div class="ug-controls">
+          <button class="ug-btn" id="cubeLeft">↶ Влево</button>
+          <button class="ug-btn" id="cubeRight">↷ Вправо</button>
+          <button class="ug-btn" id="cubeUp">⬆ Вверх</button>
+          <button class="ug-btn" id="cubeDown">⬇ Вниз</button>
+          <button class="ug-btn" id="cubeReset">↻ Сброс</button>
+        </div>
+        <p id="cubeCoordinates" style="text-align:center;color:#c5d0e3">
+          X: 25° • Y: 35°
+        </p>
+        ${backButton}
+      `;
+
+      const cube=content.querySelector("#explorerCube");
+      const scene=content.querySelector("#cubeScene");
+      const coordinates=content.querySelector("#cubeCoordinates");
+      let x=25,y=35,dragging=false,lastX=0,lastY=0;
+
+      const update=()=>{
+        cube.style.transform=`rotateX(${x}deg) rotateY(${y}deg)`;
+        coordinates.textContent=`X: ${Math.round(x)}° • Y: ${Math.round(y)}°`;
+      };
+
+      content.querySelector("#cubeLeft").onclick=()=>{y-=20;update()};
+      content.querySelector("#cubeRight").onclick=()=>{y+=20;update()};
+      content.querySelector("#cubeUp").onclick=()=>{x-=20;update()};
+      content.querySelector("#cubeDown").onclick=()=>{x+=20;update()};
+      content.querySelector("#cubeReset").onclick=()=>{x=25;y=35;update()};
+
+      scene.addEventListener("pointerdown",e=>{
+        dragging=true;
+        lastX=e.clientX;
+        lastY=e.clientY;
+        scene.setPointerCapture(e.pointerId);
+      });
+
+      scene.addEventListener("pointermove",e=>{
+        if(!dragging)return;
+        y+=(e.clientX-lastX)*0.7;
+        x-=(e.clientY-lastY)*0.7;
+        lastX=e.clientX;
+        lastY=e.clientY;
+        update();
+      });
+
+      scene.addEventListener("pointerup",()=>dragging=false);
+      scene.addEventListener("pointercancel",()=>dragging=false);
+      update();
+    }
+
+    // SPACE ADVENTURE
+    else if (id === "space-adventure") {
+      content.innerHTML=header(
+        "🚀 Space Adventure",
+        "Управляй кораблём, собирай звёзды и уворачивайся от астероидов!"
+      )+`
+        <div class="ug-stat">
+          <span id="spaceScore">⭐ 0</span>
+          <span id="spaceLives">❤️ 3</span>
+          <span id="spaceBest">🏆 Рекорд: ${best("ug-space-best")}</span>
+        </div>
+        <canvas id="ugCanvas" class="ug-canvas" width="800" height="420"></canvas>
+        <div class="ug-controls">
+          <button class="ug-btn" id="spaceLeft">⬅ Влево</button>
+          <button class="ug-btn" id="spaceUp">⬆ Вверх</button>
+          <button class="ug-btn" id="spaceDown">⬇ Вниз</button>
+          <button class="ug-btn" id="spaceRight">➡ Вправо</button>
+          <button class="ug-btn" id="spaceRestart">↻ ЗАНОВО</button>
+        </div>
+        <p style="color:#aab8cf;text-align:center">Можно также использовать стрелки на клавиатуре.</p>
+        ${backButton}
+      `;
+
+      const canvas=content.querySelector("#ugCanvas");
+      const ctx=canvas.getContext("2d");
+      let ship,objects,score,lives,over,lastTime,stars;
+
+      function reset(){
+        ship={x:390,y:330};
+        objects=[];
+        score=0;
+        lives=3;
+        over=false;
+        stars=0;
+        lastTime=0;
+        content.querySelector("#spaceScore").textContent="⭐ 0";
+        content.querySelector("#spaceLives").textContent="❤️ 3";
+      }
+
+      function move(dx,dy){
+        if(over)return;
+        ship.x=Math.max(25,Math.min(775,ship.x+dx));
+        ship.y=Math.max(30,Math.min(395,ship.y+dy));
+      }
+
+      function draw(){
+        ctx.fillStyle="#090f27";
+        ctx.fillRect(0,0,800,420);
+
+        for(let i=0;i<90;i++){
+          const x=(i*97)%800;
+          const y=(i*53+stars*2)%420;
+          ctx.fillStyle="#ffffff";
+          ctx.fillRect(x,y,2,2);
+        }
+
+        ctx.font="42px sans-serif";
+        ctx.fillText("🚀",ship.x-20,ship.y+15);
+
+        objects.forEach(o=>{
+          ctx.font="30px sans-serif";
+          ctx.fillText(o.type==="star"?"⭐":"☄️",o.x,o.y);
+        });
+
+        if(over){
+          ctx.fillStyle="#000000aa";
+          ctx.fillRect(0,0,800,420);
+          ctx.fillStyle="white";
+          ctx.textAlign="center";
+          ctx.font="bold 36px sans-serif";
+          ctx.fillText("ПОЛЁТ ЗАВЕРШЁН",400,190);
+          ctx.font="20px sans-serif";
+          ctx.fillText("Нажми «Заново» для нового полёта",400,230);
+          ctx.textAlign="left";
+        }
+      }
+
+      function loop(time){
+        const delta=Math.min((time-lastTime)/16.67||1,2);
+        lastTime=time;
+
+        if(!over){
+          if(Math.random()<0.025*delta){
+            objects.push({
+              x:30+Math.random()*740,
+              y:-20,
+              type:Math.random()<0.65?"asteroid":"star",
+              speed:2+Math.random()*3
+            });
+          }
+
+          objects.forEach(o=>o.y+=o.speed*delta);
+
+          objects=objects.filter(o=>{
+            if(o.y>450)return false;
+
+            const hit=Math.abs(o.x-ship.x)<32 &&
+                      Math.abs(o.y-ship.y)<32;
+
+            if(hit){
+              if(o.type==="star"){
+                score+=10;
+                stars++;
+              }else{
+                lives--;
+                if(lives<=0){
+                  over=true;
+                  saveBest("ug-space-best",score);
+                  content.querySelector("#spaceBest").textContent=
+                    "🏆 Рекорд: "+best("ug-space-best");
+                }
+              }
+              return false;
+            }
+            return true;
+          });
+
+          content.querySelector("#spaceScore").textContent="⭐ "+score;
+          content.querySelector("#spaceLives").textContent="❤️ "+lives;
+        }
+
+        draw();
+        this.frame=requestAnimationFrame(loop);
+      }
+
+      const bind=(id,dx,dy)=>{
+        content.querySelector(id).onclick=()=>move(dx,dy);
+      };
+      bind("#spaceLeft",-28,0);
+      bind("#spaceRight",28,0);
+      bind("#spaceUp",0,-28);
+      bind("#spaceDown",0,28);
+
+      const keyHandler=e=>{
+        const map={
+          ArrowLeft:[-20,0],ArrowRight:[20,0],
+          ArrowUp:[0,-20],ArrowDown:[0,20]
+        };
+        if(map[e.key]){
+          e.preventDefault();
+          move(...map[e.key]);
+        }
+      };
+
+      window.addEventListener("keydown",keyHandler);
+
+      content.querySelector("#spaceRestart").onclick=()=>{
+        reset();
+        cancelAnimationFrame(this.frame);
+        this.frame=requestAnimationFrame(t=>loop(t));
+      };
+
+      this.cleanup=()=>{
+        cancelAnimationFrame(this.frame);
+        window.removeEventListener("keydown",keyHandler);
+      };
+
+      reset();
+      this.frame=requestAnimationFrame(t=>loop(t));
+    }
+
+    // SPEED RACER
+    else if (id === "speed-racer") {
+      content.innerHTML=header(
+        "🏎️ Speed Racer",
+        "Гоняй по трассе, обходи другие машины и набирай очки!"
+      )+`
+        <div class="ug-stat">
+          <span id="raceScore">⭐ 0</span>
+          <span id="raceSpeed">🏎️ 0 км/ч</span>
+          <span id="raceBest">🏆 Рекорд: ${best("ug-race-best")}</span>
+        </div>
+        <canvas id="ugCanvas" class="ug-canvas" width="800" height="420"></canvas>
+        <div class="ug-controls">
+          <button class="ug-btn" id="raceLeft">⬅ Влево</button>
+          <button class="ug-btn" id="raceRight">Вправо ➡</button>
+          <button class="ug-btn" id="raceRestart">↻ ЗАНОВО</button>
+        </div>
+        <p style="text-align:center;color:#aab8cf">Управление: стрелки ← → на клавиатуре.</p>
+        ${backButton}
+      `;
+
+      const canvas=content.querySelector("#ugCanvas");
+      const ctx=canvas.getContext("2d");
+      let lane,obstacles,score,speed,over,lastTime,roadOffset;
+
+      function reset(){
+        lane=1;
+        obstacles=[];
+        score=0;
+        speed=4;
+        over=false;
+        lastTime=0;
+        roadOffset=0;
+      }
+
+      function draw(){
+        ctx.fillStyle="#28563b";
+        ctx.fillRect(0,0,800,420);
+
+        ctx.fillStyle="#343a45";
+        ctx.fillRect(190,0,420,420);
+
+        ctx.fillStyle="#eeeeee";
+        for(let y=-30;y<450;y+=90){
+          ctx.fillRect(325,y+roadOffset,8,45);
+          ctx.fillRect(465,y+roadOffset,8,45);
+        }
+
+        ctx.fillStyle="#f5d477";
+        ctx.fillRect(190,0,5,420);
+        ctx.fillRect(605,0,5,420);
+
+        // Соперники
+        obstacles.forEach(o=>{
+          ctx.font="38px sans-serif";
+          ctx.fillText("🚙",260+o.lane*140,o.y+35);
+        });
+
+        // Машина игрока
+        ctx.font="48px sans-serif";
+        ctx.fillText("🏎️",260+lane*140,355);
+
+        if(over){
+          ctx.fillStyle="#000000aa";
+          ctx.fillRect(0,0,800,420);
+          ctx.fillStyle="white";
+          ctx.textAlign="center";
+          ctx.font="bold 38px sans-serif";
+          ctx.fillText("ГОНКА ОКОНЧЕНА",400,190);
+          ctx.font="20px sans-serif";
+          ctx.fillText("Попробуй ещё раз!",400,230);
+          ctx.textAlign="left";
+        }
+      }
+
+      function move(direction){
+        if(over)return;
+        lane=Math.max(0,Math.min(2,lane+direction));
+      }
+
+      function loop(time){
+        const delta=Math.min((time-lastTime)/16.67||1,2);
+        lastTime=time;
+
+        if(!over){
+          roadOffset=(roadOffset+speed*delta)%90;
+          speed=Math.min(11,4+score/180);
+          score+=delta*0.15;
+
+          if(Math.random()<0.022*delta){
+            obstacles.push({
+              lane:Math.floor(Math.random()*3),
+              y:-60
+            });
+          }
+
+          obstacles.forEach(o=>o.y+=speed*delta);
+
+          obstacles=obstacles.filter(o=>{
+            if(o.y>470)return false;
+
+            if(o.lane===lane && o.y>305 && o.y<390){
+              over=true;
+              saveBest("ug-race-best",Math.floor(score));
+              content.querySelector("#raceBest").textContent=
+                "🏆 Рекорд: "+best("ug-race-best");
+            }
+            return true;
+          });
+
+          content.querySelector("#raceScore").textContent=
+            "⭐ "+Math.floor(score);
+          content.querySelector("#raceSpeed").textContent=
+            "🏎️ "+Math.floor(speed*25)+" км/ч";
+        }
+
+        draw();
+        this.frame=requestAnimationFrame(loop);
+      }
+
+      const keyHandler=e=>{
+        if(e.key==="ArrowLeft"){
+          e.preventDefault();
+          move(-1);
+        }
+        if(e.key==="ArrowRight"){
+          e.preventDefault();
+          move(1);
+        }
+      };
+
+      window.addEventListener("keydown",keyHandler);
+
+      content.querySelector("#raceLeft").onclick=()=>move(-1);
+      content.querySelector("#raceRight").onclick=()=>move(1);
+      content.querySelector("#raceRestart").onclick=()=>{
+        reset();
+        cancelAnimationFrame(this.frame);
+        this.frame=requestAnimationFrame(t=>loop(t));
+      };
+
+      this.cleanup=()=>{
+        cancelAnimationFrame(this.frame);
+        window.removeEventListener("keydown",keyHandler);
+      };
+
+      reset();
+      this.frame=requestAnimationFrame(t=>loop(t));
+    }
+
+    // Назад в магазин
+    const back=content.querySelector("#ugBack");
+    if(back){
+      back.onclick=()=>{
+        if(this.frame)cancelAnimationFrame(this.frame);
+        if(this.cleanup)this.cleanup();
+        this.frame=null;
+        this.cleanup=null;
+        UchiDesktop.openWindow("uchiStore");
       };
     }
+
+    UchiDesktop.openWindow("uchiGameWindow");
+  }
+};
+
+console.log("Uchi Games 2.0 loaded!");
 
     UchiDesktop.openWindow("uchiGameWindow");
   }
