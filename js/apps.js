@@ -76,12 +76,13 @@ const UchiWindow = {
 ======================================== */
 
 const UchiApps = {
-  installed: [
+    installed: [
     { id: "files", name: "Файлы", icon: "📁" },
     { id: "settings", name: "Настройки", icon: "⚙️" },
     { id: "about", name: "О системе", icon: "💻" },
     { id: "uchiBrowser", name: "Uchi Browser", icon: "🌐" },
-    { id: "uchiStore", name: "Uchi Store", icon: "🛍️" }
+    { id: "uchiStore", name: "Uchi Store", icon: "🛍️" },
+    { id: "chatly", name: "Chatly", icon: "💬" }
   ],
 
   list() {
