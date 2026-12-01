@@ -1,6 +1,80 @@
 /* Uchi OS 0.8 — Complete Apps System */
 
-/* APP REGISTRY */
+/* ========================================
+   WINDOW HELPER
+======================================== */
+
+const UchiWindow = {
+  create(id, title, icon, width = "850px") {
+    let win = document.getElementById(id);
+    if (win) return win;
+
+    const desktop = document.getElementById("desktop");
+    if (!desktop) return null;
+
+    win = document.createElement("div");
+    win.id = id;
+    win.className = "window";
+    win.style.width = `min(${width}, 92vw)`;
+    win.style.height = "min(650px, 85vh)";
+
+    win.innerHTML = `
+      <div class="window-head">
+        <span>${icon} ${title}</span>
+      </div>
+      <div class="window-content" id="${id}Content"></div>
+    `;
+
+    desktop.appendChild(win);
+
+    return win;
+  },
+
+  open(id) {
+    const win = document.getElementById(id);
+    if (!win) return false;
+
+    if (typeof UchiDesktop !== "undefined") {
+      UchiDesktop.openWindow(id);
+    } else {
+      win.style.display = "block";
+    }
+
+    return true;
+  },
+
+  addIcon(id, name, icon, callback) {
+    const container = document.querySelector(".icons");
+    if (!container || container.querySelector(`[data-app="${id}"]`)) return;
+
+    const element = document.createElement("div");
+    element.className = "app-icon";
+    element.dataset.app = id;
+    element.innerHTML = `<div>${icon}</div>${name}`;
+
+    element.addEventListener("dblclick", callback);
+    container.appendChild(element);
+  },
+
+  addStartButton(id, name, icon, callback) {
+    const container = document.querySelector(".start-grid");
+    if (!container || container.querySelector(`[data-app="${id}"]`)) return;
+
+    const button = document.createElement("button");
+    button.className = "start-app";
+    button.dataset.app = id;
+    button.innerHTML = `<div>${icon}</div>${name}`;
+    button.addEventListener("click", callback);
+
+    container.appendChild(button);
+  }
+};
+
+
+/* ========================================
+   APPS REGISTRY
+======================================== */
+
 const UchiApps = {
   installed: [
     { id: "files", name: "Файлы", icon: "📁" },
@@ -22,159 +96,133 @@ const UchiApps = {
     const app = this.find(id);
     if (!app) return false;
 
+    if (id === "files") {
+      UchiFileManager.init();
+      UchiWindow.open("files");
+    }
+
+    if (id === "settings") {
+      UchiSettings.init();
+      UchiWindow.open("settings");
+    }
+
+    if (id === "about") {
+      UchiWindow.open("about");
+    }
+
     if (id === "uchiBrowser") {
       UchiBrowser.init();
+      UchiWindow.open("uchiBrowser");
     }
 
     if (id === "uchiStore") {
       UchiStore.init();
-    }
-
-    if (id === "files") UchiFileManager.init();
-    if (id === "settings") UchiSettings.init();
-
-    if (typeof UchiDesktop !== "undefined") {
-      UchiDesktop.openWindow(id);
+      UchiWindow.open("uchiStore");
     }
 
     return true;
   }
 };
 
-/* WINDOW HELPER */
-const UchiAppWindow = {
-  create(id, title, icon) {
-    let win = document.getElementById(id);
-    if (win) return win;
 
-    const desktop = document.getElementById("desktop");
-    if (!desktop) return null;
+/* ========================================
+   FILE MANAGER
+======================================== */
 
-    win = document.createElement("div");
-    win.id = id;
-    win.className = "window";
-    win.style.cssText =
-      "width:min(850px,90vw);height:min(600px,85vh);";
-
-    win.innerHTML = `
-      <div class="window-header">
-        <span>${icon || "📦"} ${title}</span>
-        <button class="window-close" data-close>✕</button>
-      </div>
-      <div class="window-content"></div>
-    `;
-
-    desktop.appendChild(win);
-
-    win.querySelector("[data-close]").addEventListener("click", () => {
-      win.classList.remove("active");
-    });
-
-    return win;
-  },
-
-  open(id) {
-    if (typeof UchiDesktop !== "undefined" &&
-        typeof UchiDesktop.openWindow === "function") {
-      UchiDesktop.openWindow(id);
-    } else {
-      const win = document.getElementById(id);
-      if (win) win.classList.add("active");
-    }
-  }
-};
-
-/* FILE MANAGER */
 const UchiFileManager = {
   items: [],
   currentFolder: null,
-  initialized: false,
 
   init() {
     const win = document.getElementById("files");
     if (!win) return;
 
-    this.load();
+    try {
+      this.items = JSON.parse(localStorage.getItem("uchi-files")) || [];
+    } catch {
+      this.items = [];
+    }
 
-    let manager = win.querySelector(".uchi-file-manager");
+    if (!this.items.length) {
+      this.items = [
+        { id: "folder1", name: "Документы", type: "folder", parent: null },
+        { id: "folder2", name: "Изображения", type: "folder", parent: null },
+        {
+          id: "file1",
+          name: "Привет.txt",
+          type: "file",
+          parent: null,
+          content: "Добро пожаловать в Uchi OS!"
+        }
+      ];
+      this.save();
+    }
 
-    if (!manager) {
-      const content = win.querySelector(".window-content") || win;
+    const content = win.querySelector(".window-content");
+    if (!content) return;
 
-      manager = document.createElement("div");
-      manager.className = "uchi-file-manager";
+    if (!content.querySelector(".uchi-file-manager")) {
+      content.innerHTML = `
+        <div class="uchi-file-manager">
+          <h2>📁 Файловый менеджер</h2>
 
-      manager.innerHTML = `
-        <h3>📁 Файловый менеджер</h3>
+          <div class="file-toolbar">
+            <button data-action="folder">📁 Новая папка</button>
+            <button data-action="file">📄 Новый файл</button>
+            <button data-action="back">⬅ Назад</button>
+          </div>
 
-        <div class="uchi-file-toolbar">
-          <button data-action="folder">📁 Новая папка</button>
-          <button data-action="file">📄 Новый файл</button>
-          <button data-action="back">⬅ Назад</button>
+          <p class="file-breadcrumb">🏠 Главная</p>
+          <div class="file-list"></div>
         </div>
 
-        <div class="uchi-breadcrumb">🏠 Главная</div>
-        <div class="uchi-file-list"></div>
-
         <style>
-          .uchi-file-manager {
-            padding: 16px;
-            color: inherit;
-          }
-
-          .uchi-file-toolbar {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 15px;
-          }
-
           .uchi-file-manager button {
-            border: 0;
-            border-radius: 10px;
-            padding: 9px 13px;
-            background: #d0bcff;
-            color: #381e72;
-            cursor: pointer;
+            border:0;
+            border-radius:9px;
+            padding:9px 13px;
+            margin:3px;
+            background:#d0bcff;
+            color:#381e72;
+            cursor:pointer;
           }
 
-          .uchi-file-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px;
-            margin: 6px 0;
-            border-radius: 12px;
-            background: #ffffff12;
+          .file-toolbar {
+            display:flex;
+            flex-wrap:wrap;
+            gap:5px;
           }
 
-          .uchi-file-delete {
-            margin-left: auto;
+          .file-item {
+            display:flex;
+            align-items:center;
+            gap:10px;
+            padding:12px;
+            margin:7px 0;
+            border-radius:12px;
+            background:#ffffff12;
+            cursor:pointer;
           }
 
-          .uchi-file-item:hover {
-            background: #ffffff25;
+          .file-item:hover {
+            background:#ffffff25;
+          }
+
+          .file-delete {
+            margin-left:auto;
           }
         </style>
       `;
 
-      content.appendChild(manager);
-
-      manager.addEventListener("click", event => {
+      content.addEventListener("click", event => {
         const action = event.target.closest("[data-action]");
 
         if (action) {
-          if (action.dataset.action === "folder") {
-            this.create("folder");
-          }
+          const type = action.dataset.action;
 
-          if (action.dataset.action === "file") {
-            this.create("file");
-          }
-
-          if (action.dataset.action === "back") {
-            this.goBack();
-          }
+          if (type === "folder") this.create("folder");
+          if (type === "file") this.create("file");
+          if (type === "back") this.goBack();
 
           return;
         }
@@ -187,7 +235,7 @@ const UchiFileManager = {
           return;
         }
 
-        const element = event.target.closest(".uchi-file-item");
+        const element = event.target.closest(".file-item");
         if (!element) return;
 
         const item = this.items.find(x => x.id === element.dataset.id);
@@ -205,42 +253,6 @@ const UchiFileManager = {
     this.render();
   },
 
-  load() {
-    try {
-      const saved = localStorage.getItem("uchi-files");
-
-      if (saved) {
-        this.items = JSON.parse(saved);
-      } else {
-        this.items = [
-          {
-            id: "folder1",
-            name: "Документы",
-            type: "folder",
-            parent: null
-          },
-          {
-            id: "folder2",
-            name: "Изображения",
-            type: "folder",
-            parent: null
-          },
-          {
-            id: "file1",
-            name: "Привет.txt",
-            type: "file",
-            parent: null,
-            content: "Добро пожаловать в Uchi OS!"
-          }
-        ];
-
-        this.save();
-      }
-    } catch {
-      this.items = [];
-    }
-  },
-
   save() {
     localStorage.setItem("uchi-files", JSON.stringify(this.items));
   },
@@ -254,12 +266,10 @@ const UchiFileManager = {
 
     const clean = name.trim();
 
-    const exists = this.items.some(item =>
+    if (this.items.some(item =>
       item.parent === this.currentFolder &&
       item.name.toLowerCase() === clean.toLowerCase()
-    );
-
-    if (exists) {
+    )) {
       alert("Такое имя уже существует!");
       return;
     }
@@ -277,19 +287,14 @@ const UchiFileManager = {
   },
 
   render() {
-    const manager = document.querySelector(".uchi-file-manager");
+    const manager = document.querySelector("#files .uchi-file-manager");
     if (!manager) return;
 
-    const list = manager.querySelector(".uchi-file-list");
-    const breadcrumb = manager.querySelector(".uchi-breadcrumb");
+    const list = manager.querySelector(".file-list");
+    const breadcrumb = manager.querySelector(".file-breadcrumb");
 
-    const folder = this.items.find(
-      item => item.id === this.currentFolder
-    );
-
-    breadcrumb.textContent = folder
-      ? "📁 " + folder.name
-      : "🏠 Главная";
+    const folder = this.items.find(x => x.id === this.currentFolder);
+    breadcrumb.textContent = folder ? "📁 " + folder.name : "🏠 Главная";
 
     const visible = this.items.filter(
       item => item.parent === this.currentFolder
@@ -301,11 +306,10 @@ const UchiFileManager = {
     }
 
     list.innerHTML = visible.map(item => `
-      <div class="uchi-file-item" data-id="${this.escape(item.id)}">
+      <div class="file-item" data-id="${this.escape(item.id)}">
         <span>${item.type === "folder" ? "📁" : "📄"}</span>
         <span>${this.escape(item.name)}</span>
-        <button class="uchi-file-delete"
-          data-delete="${this.escape(item.id)}">
+        <button class="file-delete" data-delete="${this.escape(item.id)}">
           Удалить
         </button>
       </div>
@@ -314,9 +318,7 @@ const UchiFileManager = {
 
   remove(id) {
     const item = this.items.find(x => x.id === id);
-    if (!item) return;
-
-    if (!confirm("Удалить «" + item.name + "»?")) return;
+    if (!item || !confirm(`Удалить «${item.name}»?`)) return;
 
     const removeTree = parentId => {
       this.items
@@ -328,20 +330,14 @@ const UchiFileManager = {
 
     removeTree(id);
 
-    if (this.currentFolder === id) {
-      this.currentFolder = null;
-    }
+    if (this.currentFolder === id) this.currentFolder = null;
 
     this.save();
     this.render();
   },
 
   openFile(file) {
-    const content = prompt(
-      "Редактировать " + file.name,
-      file.content || ""
-    );
-
+    const content = prompt("Редактировать " + file.name, file.content || "");
     if (content === null) return;
 
     file.content = content;
@@ -353,11 +349,9 @@ const UchiFileManager = {
   goBack() {
     if (!this.currentFolder) return;
 
-    const folder = this.items.find(
-      x => x.id === this.currentFolder
-    );
-
+    const folder = this.items.find(x => x.id === this.currentFolder);
     this.currentFolder = folder ? folder.parent : null;
+
     this.render();
   },
 
@@ -372,7 +366,11 @@ const UchiFileManager = {
   }
 };
 
-/* SETTINGS */
+
+/* ========================================
+   SETTINGS
+======================================== */
+
 const UchiSettings = {
   initialized: false,
 
@@ -385,58 +383,41 @@ const UchiSettings = {
 
     if (!this.initialized) {
       content.innerHTML = `
-        <div class="uchi-settings">
-          <h2>⚙️ Настройки Uchi OS</h2>
+        <h2>⚙️ Настройки Uchi OS</h2>
 
-          <h3>🖼️ Персонализация</h3>
-          <p>Выбери фотографию для рабочего стола.</p>
+        <h3>🖼️ Персонализация</h3>
+        <p>Выбери фотографию для рабочего стола.</p>
 
-          <input
-            type="file"
-            id="uchiWallpaperInput"
-            accept="image/*"
-            hidden
-          >
+        <input
+          type="file"
+          id="uchiWallpaperInput"
+          accept="image/*"
+          hidden
+        >
 
-          <button id="uchiChooseWallpaper">
-            📂 Выбрать фотографию
-          </button>
+        <button id="uchiChooseWallpaper" class="start-app">
+          📂 Выбрать фотографию
+        </button>
 
-          <button id="uchiResetWallpaper">
-            ↩️ Стандартные обои
-          </button>
+        <button id="uchiResetWallpaper" class="start-app">
+          ↩️ Вернуть стандартные обои
+        </button>
 
-          <p id="uchiWallpaperStatus">
-            Поддерживаются JPG, PNG и WebP.
-          </p>
+        <p id="uchiWallpaperStatus">
+          Поддерживаются JPG, PNG и WebP.
+        </p>
 
-          <hr>
+        <hr>
 
-          <h3>💻 О системе</h3>
-          <p>Uchi OS 0.8</p>
-        </div>
-
-        <style>
-          .uchi-settings {
-            padding: 16px;
-          }
-
-          .uchi-settings button {
-            border: 0;
-            border-radius: 10px;
-            padding: 10px 14px;
-            margin: 4px;
-            background: #d0bcff;
-            color: #381e72;
-            cursor: pointer;
-          }
-        </style>
+        <h3>💻 О системе</h3>
+        <p>Uchi OS 0.8</p>
       `;
 
       const input = content.querySelector("#uchiWallpaperInput");
 
-      content.querySelector("#uchiChooseWallpaper")
-        .onclick = () => input.click();
+      content.querySelector("#uchiChooseWallpaper").onclick = () => {
+        input.click();
+      };
 
       input.addEventListener("change", event => {
         const file = event.target.files[0];
@@ -444,8 +425,9 @@ const UchiSettings = {
         input.value = "";
       });
 
-      content.querySelector("#uchiResetWallpaper")
-        .onclick = () => this.resetWallpaper();
+      content.querySelector("#uchiResetWallpaper").onclick = () => {
+        this.resetWallpaper();
+      };
 
       this.initialized = true;
     }
@@ -460,7 +442,7 @@ const UchiSettings = {
     }
 
     const status = document.getElementById("uchiWallpaperStatus");
-    if (status) status.textContent = "Загружаем фотографию...";
+    status.textContent = "Загружаем фотографию...";
 
     const reader = new FileReader();
 
@@ -469,7 +451,6 @@ const UchiSettings = {
 
       image.onload = () => {
         const canvas = document.createElement("canvas");
-
         const scale = Math.min(
           1,
           1600 / Math.max(image.width, image.height)
@@ -479,11 +460,7 @@ const UchiSettings = {
         canvas.height = Math.round(image.height * scale);
 
         canvas.getContext("2d").drawImage(
-          image,
-          0,
-          0,
-          canvas.width,
-          canvas.height
+          image, 0, 0, canvas.width, canvas.height
         );
 
         const data = canvas.toDataURL("image/jpeg", 0.8);
@@ -491,27 +468,22 @@ const UchiSettings = {
         try {
           localStorage.setItem("uchi-wallpaper", data);
           this.applyWallpaper(data);
-
-          if (status) {
-            status.textContent = "Обои успешно установлены! 🎉";
-          }
+          status.textContent = "Обои успешно установлены! 🎉";
         } catch {
-          if (status) {
-            status.textContent =
-              "Не удалось сохранить фото. Попробуй изображение поменьше.";
-          }
+          status.textContent =
+            "Не удалось сохранить фото. Попробуй меньшее изображение.";
         }
       };
 
       image.onerror = () => {
-        if (status) status.textContent = "Ошибка открытия изображения.";
+        status.textContent = "Ошибка открытия изображения.";
       };
 
       image.src = reader.result;
     };
 
     reader.onerror = () => {
-      if (status) status.textContent = "Ошибка чтения файла.";
+      status.textContent = "Ошибка чтения изображения.";
     };
 
     reader.readAsDataURL(file);
@@ -545,13 +517,14 @@ const UchiSettings = {
     }
 
     const status = document.getElementById("uchiWallpaperStatus");
-
-    if (status) {
-      status.textContent = "Стандартные обои восстановлены.";
-    }
+    if (status) status.textContent = "Стандартные обои восстановлены.";
   }
 };
-/* UCHI BROWSER 2.0 */
+
+
+/* ========================================
+   UCHI BROWSER
+======================================== */
 
 const UchiBrowser = {
   initialized: false,
@@ -559,132 +532,140 @@ const UchiBrowser = {
   historyIndex: -1,
 
   init() {
-    const win = UchiAppWindow.create(
+    const win = UchiWindow.create(
       "uchiBrowser",
       "Uchi Browser",
-      "🌐"
+      "🌐",
+      "900px"
     );
 
     if (!win) return;
 
     const content = win.querySelector(".window-content");
 
-    if (!this.initialized) {
-      content.innerHTML = `
-        <div class="uchi-browser">
-          <div class="uchi-browser-toolbar">
-            <button id="ubBack">⬅</button>
-            <button id="ubForward">➡</button>
-            <button id="ubReload">🔄</button>
-            <button id="ubHome">🏠</button>
-            <input id="ubAddress" placeholder="Поиск или адрес сайта">
-            <button id="ubGo">Перейти</button>
-          </div>
+    if (this.initialized) return;
 
-          <div id="ubContent" class="uchi-browser-content"></div>
+    content.innerHTML = `
+      <div class="uchi-browser">
+        <div class="browser-toolbar">
+          <button id="ubBack">⬅</button>
+          <button id="ubForward">➡</button>
+          <button id="ubReload">🔄</button>
+          <button id="ubHome">🏠</button>
+          <input id="ubAddress" placeholder="Поиск или адрес сайта">
+          <button id="ubGo">Перейти</button>
         </div>
 
-        <style>
-          .uchi-browser {
-            height: 100%;
-            min-height: 350px;
-            display: flex;
-            flex-direction: column;
-          }
+        <div id="ubContent" class="browser-content">
+          <div class="browser-home">
+            <h1>🌐 Uchi Browser</h1>
+            <p>Интернет в Uchi OS</p>
+            <input id="ubSearch" placeholder="Что будем искать?">
+            <button id="ubSearchButton">🔎 Найти</button>
+            <p>Поиск работает через Wikipedia.</p>
+          </div>
+        </div>
+      </div>
 
-          .uchi-browser-toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 5px;
-            padding: 8px;
-            background: #222633;
-          }
-
-          .uchi-browser-toolbar button,
-          .uchi-browser-home button,
-          .ub-result button {
-            border: 0;
-            border-radius: 8px;
-            padding: 8px 11px;
-            background: #d0bcff;
-            color: #381e72;
-            cursor: pointer;
-          }
-
-          .uchi-browser-toolbar input,
-          .uchi-browser-home input {
-            flex: 1;
-            min-width: 100px;
-            padding: 9px;
-            border-radius: 8px;
-            border: 1px solid #888;
-            background: white;
-            color: #222;
-          }
-
-          .uchi-browser-content {
-            flex: 1;
-            min-height: 300px;
-            overflow: auto;
-            padding: 14px;
-          }
-
-          .uchi-browser-home {
-            text-align: center;
-            max-width: 650px;
-            margin: 45px auto;
-          }
-
-          .uchi-browser-home h1 {
-            font-size: 34px;
-          }
-
-          .ub-hint {
-            opacity: .7;
-            font-size: 13px;
-            margin-top: 20px;
-          }
-
-          .ub-result {
-            padding: 14px;
-            margin: 10px 0;
-            border-radius: 12px;
-            background: #ffffff12;
-          }
-
-          .ub-result a {
-            color: #b9a1ff;
-            font-weight: bold;
-          }
-
-          .ub-frame {
-            width: 100%;
-            height: 100%;
-            min-height: 500px;
-            border: 0;
-            background: white;
-          }
-        </style>
-      `;
-
-      const $ = id => win.querySelector("#" + id);
-
-      $("ubBack").onclick = () => this.go(-1);
-      $("ubForward").onclick = () => this.go(1);
-      $("ubReload").onclick = () => this.reload();
-      $("ubHome").onclick = () => this.home();
-      $("ubGo").onclick = () => this.navigate($("ubAddress").value);
-
-      $("ubAddress").addEventListener("keydown", event => {
-        if (event.key === "Enter") {
-          this.navigate($("ubAddress").value);
+      <style>
+        .uchi-browser {
+          height:100%;
+          display:flex;
+          flex-direction:column;
+          min-height:350px;
         }
-      });
 
-      this.initialized = true;
-    }
+        .browser-toolbar {
+          display:flex;
+          flex-wrap:wrap;
+          gap:5px;
+          padding:8px;
+          background:#222633;
+        }
 
-    this.home();
+        .browser-toolbar button,
+        .browser-home button {
+          border:0;
+          border-radius:8px;
+          padding:8px 11px;
+          background:#d0bcff;
+          color:#381e72;
+          cursor:pointer;
+        }
+
+        .browser-toolbar input,
+        .browser-home input {
+          min-width:100px;
+          flex:1;
+          padding:9px;
+          border-radius:8px;
+          border:1px solid #888;
+          background:white;
+          color:#222;
+        }
+
+        .browser-content {
+          flex:1;
+          min-height:300px;
+          overflow:auto;
+          padding:14px;
+        }
+
+        .browser-home {
+          text-align:center;
+          max-width:650px;
+          margin:45px auto;
+        }
+
+        .browser-result {
+          padding:14px;
+          margin:10px 0;
+          border-radius:12px;
+          background:#ffffff12;
+        }
+
+        .browser-result a {
+          color:#b9a1ff;
+          font-weight:bold;
+        }
+
+        .browser-frame {
+          width:100%;
+          height:100%;
+          min-height:450px;
+          border:0;
+          background:white;
+        }
+      </style>
+    `;
+
+    const $ = id => content.querySelector("#" + id);
+
+    $("ubBack").onclick = () => this.go(-1);
+    $("ubForward").onclick = () => this.go(1);
+    $("ubReload").onclick = () => this.reload();
+    $("ubHome").onclick = () => this.home();
+    $("ubGo").onclick = () => this.navigate($("ubAddress").value);
+
+    $("ubAddress").addEventListener("keydown", event => {
+      if (event.key === "Enter") this.navigate($("ubAddress").value);
+    });
+
+    $("ubSearchButton").onclick = () => this.search($("ubSearch").value);
+
+    $("ubSearch").addEventListener("keydown", event => {
+      if (event.key === "Enter") this.search($("ubSearch").value);
+    });
+
+    this.initialized = true;
+
+    UchiWindow.addIcon("uchiBrowser", "Uchi Browser", "🌐", () => {
+      UchiWindow.open("uchiBrowser");
+    });
+
+    UchiWindow.addStartButton("uchiBrowser", "Uchi Browser", "🌐", () => {
+      UchiWindow.open("uchiBrowser");
+    });
   },
 
   getContent() {
@@ -700,36 +681,25 @@ const UchiBrowser = {
     if (!content) return;
 
     content.innerHTML = `
-      <div class="uchi-browser-home">
+      <div class="browser-home">
         <h1>🌐 Uchi Browser</h1>
-        <p>Добро пожаловать в интернет!</p>
-
+        <p>Добро пожаловать!</p>
         <input id="ubSearch" placeholder="Что будем искать?">
         <button id="ubSearchButton">🔎 Найти</button>
-
-        <p class="ub-hint">
-          Поиск информации работает через Wikipedia.
-        </p>
       </div>
     `;
 
     const input = content.querySelector("#ubSearch");
 
-    content.querySelector("#ubSearchButton").onclick =
-      () => this.search(input.value);
+    content.querySelector("#ubSearchButton").onclick = () => {
+      this.search(input.value);
+    };
 
     input.addEventListener("keydown", event => {
       if (event.key === "Enter") this.search(input.value);
     });
 
-    const address = this.getAddress();
-    if (address) address.value = "";
-  },
-
-  addHistory(value) {
-    this.history = this.history.slice(0, this.historyIndex + 1);
-    this.history.push(value);
-    this.historyIndex = this.history.length - 1;
+    if (this.getAddress()) this.getAddress().value = "";
   },
 
   navigate(value, saveHistory = true) {
@@ -740,7 +710,7 @@ const UchiBrowser = {
       if (address.includes(".") && !address.includes(" ")) {
         address = "https://" + address;
       } else {
-        this.search(address);
+        this.search(address, saveHistory);
         return;
       }
     }
@@ -751,17 +721,9 @@ const UchiBrowser = {
     if (!content) return;
 
     content.innerHTML = `
-      <div style="padding:10px">
-        <p>
-          Некоторые сайты запрещают открытие во встроенном окне.
-        </p>
-        <button id="ubExternal">
-          Открыть в новой вкладке ↗
-        </button>
-      </div>
-
-      <iframe
-        class="ub-frame"
+      <p>Некоторые сайты запрещают открытие внутри окна.</p>
+      <button id="ubExternal">Открыть в новой вкладке ↗</button>
+      <iframe class="browser-frame"
         src="${this.escape(address)}"
         referrerpolicy="no-referrer">
       </iframe>
@@ -771,8 +733,7 @@ const UchiBrowser = {
       window.open(address, "_blank", "noopener");
     };
 
-    const input = this.getAddress();
-    if (input) input.value = address;
+    if (this.getAddress()) this.getAddress().value = address;
   },
 
   async search(query, saveHistory = true) {
@@ -784,87 +745,81 @@ const UchiBrowser = {
     const content = this.getContent();
     if (!content) return;
 
-    content.innerHTML = "<h3>🔎 Ищем информацию...</h3>";
+    content.innerHTML = "<p>🔎 Ищем информацию...</p>";
 
-    const address = this.getAddress();
-    if (address) address.value = query;
+    if (this.getAddress()) this.getAddress().value = query;
 
     try {
       const url =
-        "https://ru.wikipedia.org/w/api.php?action=query" +
-        "&list=search&srsearch=" + encodeURIComponent(query) +
+        "https://ru.wikipedia.org/w/api.php?action=query&list=search" +
+        "&srsearch=" + encodeURIComponent(query) +
         "&format=json&origin=*&utf8=1&srlimit=10";
 
       const response = await fetch(url);
-
-      if (!response.ok) throw new Error("Search error");
+      if (!response.ok) throw new Error("Ошибка поиска");
 
       const data = await response.json();
       const results = data.query.search || [];
 
       if (!results.length) {
-        content.innerHTML = `
-          <h3>Ничего не найдено</h3>
-          <p>Попробуй другой запрос.</p>
-        `;
+        content.innerHTML = "<h3>Ничего не найдено</h3>";
         return;
       }
 
       content.innerHTML = `
-        <h2>Результаты: ${this.escape(query)}</h2>
+        <h2>Результаты поиска: ${this.escape(query)}</h2>
 
-        ${results.map((item, index) => `
-          <div class="ub-result">
-            <a
-              href="https://ru.wikipedia.org/wiki/${encodeURIComponent(item.title.replace(/ /g, "_"))}"
-              target="_blank"
-              rel="noopener">
+        ${results.map(item => `
+          <div class="browser-result">
+            <a href="https://ru.wikipedia.org/wiki/${encodeURIComponent(
+              item.title.replace(/ /g, "_")
+            )}" target="_blank" rel="noopener">
               ${this.escape(item.title)}
             </a>
 
             <p>${this.cleanSnippet(item.snippet)}</p>
 
-            <button data-index="${index}">
+            <button data-title="${this.escape(item.title)}">
               Открыть статью
             </button>
           </div>
         `).join("")}
       `;
 
-      content.querySelectorAll("[data-index]").forEach(button => {
-        button.onclick = () => {
-          this.openArticle(results[Number(button.dataset.index)].title);
-        };
+      content.querySelectorAll("[data-title]").forEach(button => {
+        button.onclick = () => this.openArticle(button.dataset.title);
       });
 
     } catch {
       content.innerHTML = `
         <h3>Не удалось выполнить поиск</h3>
-        <p>Проверь подключение к интернету и попробуй снова.</p>
+        <p>Проверь подключение к интернету.</p>
       `;
     }
   },
 
-  cleanSnippet(value) {
-    const div = document.createElement("div");
-    div.innerHTML = value || "";
-    return this.escape(div.textContent || "");
+  openArticle(title) {
+    this.navigate(
+      "https://ru.wikipedia.org/wiki/" + encodeURIComponent(
+        title.replace(/ /g, "_")
+      )
+    );
   },
 
-  openArticle(title) {
-    const url = "https://ru.wikipedia.org/wiki/" +
-      encodeURIComponent(title.replace(/ /g, "_"));
-
-    this.navigate(url);
+  addHistory(value) {
+    this.history = this.history.slice(0, this.historyIndex + 1);
+    this.history.push(value);
+    this.historyIndex = this.history.length - 1;
   },
 
   go(direction) {
-    const next = this.historyIndex + direction;
+    const index = this.historyIndex + direction;
 
-    if (next < 0 || next >= this.history.length) return;
+    if (index < 0 || index >= this.history.length) return;
 
-    this.historyIndex = next;
-    const value = this.history[this.historyIndex];
+    this.historyIndex = index;
+
+    const value = this.history[index];
 
     if (value.startsWith("search:")) {
       this.search(value.slice(7), false);
@@ -876,11 +831,14 @@ const UchiBrowser = {
   reload() {
     const frame = this.getContent()?.querySelector("iframe");
 
-    if (frame) {
-      frame.src = frame.src;
-    } else {
-      this.home();
-    }
+    if (frame) frame.src = frame.src;
+    else this.home();
+  },
+
+  cleanSnippet(value) {
+    const div = document.createElement("div");
+    div.innerHTML = value || "";
+    return this.escape(div.textContent || "");
   },
 
   escape(value) {
@@ -893,11 +851,13 @@ const UchiBrowser = {
     })[char]);
   }
 };
-
-
-/* UCHI STORE 2.0 */
+/* ========================================
+   UCHI STORE
+======================================== */
 
 const UchiStore = {
+  initialized: false,
+
   games: [
     {
       id: "pixel-runner",
@@ -911,21 +871,21 @@ const UchiStore = {
       name: "Cube Explorer",
       icon: "🧊",
       type: "3D",
-      description: "Исследуй кубический мир."
+      description: "Исследуй мир кубов."
     },
     {
       id: "space-adventure",
       name: "Space Adventure",
       icon: "🚀",
       type: "2D",
-      description: "Отправляйся в космическое путешествие."
+      description: "Лети сквозь космос."
     },
     {
       id: "speed-racer",
       name: "Speed Racer",
       icon: "🏎️",
       type: "3D",
-      description: "Проверь себя в гонках."
+      description: "Гонки на высокой скорости."
     }
   ],
 
@@ -933,15 +893,57 @@ const UchiStore = {
 
   init() {
     try {
-      this.library =
-        JSON.parse(localStorage.getItem("uchi-store-library")) || [];
+      this.library = JSON.parse(
+        localStorage.getItem("uchi-store-library")
+      ) || [];
     } catch {
       this.library = [];
     }
 
-    this.createWindow();
-    this.createDesktopIcon();
-    this.createStartButton();
+    UchiWindow.create("uchiStore", "Uchi Store", "🛍️", "900px");
+
+    if (!this.initialized) {
+      const content = document.querySelector("#uchiStore .window-content");
+
+      content.innerHTML = `
+        <h2>🛍️ Uchi Store</h2>
+        <p>Игры для Uchi OS</p>
+        <div id="uchiStoreGames" class="store-games"></div>
+
+        <style>
+          .store-games {
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+            gap:14px;
+          }
+
+          .store-card {
+            padding:16px;
+            border-radius:16px;
+            background:#ffffff12;
+          }
+
+          .store-card .game-icon {
+            font-size:42px;
+          }
+
+          .store-card button {
+            border:0;
+            border-radius:10px;
+            padding:10px 14px;
+            background:#d0bcff;
+            color:#381e72;
+            cursor:pointer;
+          }
+        </style>
+      `;
+
+      UchiWindow.addIcon("uchiStore", "Uchi Store", "🛍️", () => this.open());
+      UchiWindow.addStartButton("uchiStore", "Uchi Store", "🛍️", () => this.open());
+
+      this.initialized = true;
+    }
+
     this.render();
   },
 
@@ -952,100 +954,9 @@ const UchiStore = {
     );
   },
 
-  createWindow() {
-    const win = UchiAppWindow.create(
-      "uchiStore",
-      "Uchi Store",
-      "🛍️"
-    );
-
-    if (!win) return;
-
-    const content = win.querySelector(".window-content");
-
-    if (!content.querySelector("#uchiStoreGames")) {
-      content.innerHTML = `
-        <div class="uchi-store">
-          <h2>🛍️ Uchi Store</h2>
-          <p>Игры для Uchi OS</p>
-          <div id="uchiStoreGames" class="uchi-store-games"></div>
-        </div>
-
-        <style>
-          .uchi-store {
-            padding: 16px;
-          }
-
-          .uchi-store-games {
-            display: grid;
-            grid-template-columns:
-              repeat(auto-fit, minmax(200px, 1fr));
-            gap: 14px;
-          }
-
-          .uchi-store-card {
-            padding: 16px;
-            border-radius: 16px;
-            background: #ffffff12;
-          }
-
-          .uchi-store-card .game-icon {
-            font-size: 42px;
-          }
-
-          .uchi-store-card button {
-            border: 0;
-            border-radius: 10px;
-            padding: 10px 14px;
-            background: #d0bcff;
-            color: #381e72;
-            cursor: pointer;
-          }
-        </style>
-      `;
-    }
-  },
-
-  createDesktopIcon() {
-    const desktop = document.getElementById("desktop");
-    if (!desktop) return;
-
-    if (desktop.querySelector('[data-app="uchiStore"]')) return;
-
-    const icon = document.createElement("div");
-    icon.className = "desktop-icon";
-    icon.dataset.app = "uchiStore";
-    icon.innerHTML = "<span>🛍️</span><p>Uchi Store</p>";
-
-    icon.addEventListener("dblclick", () => this.open());
-
-    desktop.appendChild(icon);
-  },
-
-  createStartButton() {
-    const menu =
-      document.querySelector(".start-grid") ||
-      document.querySelector(".start-menu") ||
-      document.getElementById("startMenu");
-
-    if (!menu) return;
-
-    if (menu.querySelector('[data-app="uchiStore"]')) return;
-
-    const button = document.createElement("button");
-    button.className = "start-app";
-    button.dataset.app = "uchiStore";
-    button.textContent = "🛍️ Uchi Store";
-    button.onclick = () => this.open();
-
-    menu.appendChild(button);
-  },
-
   open() {
     this.init();
-
-    UchiAppWindow.open("uchiStore");
-    this.render();
+    UchiWindow.open("uchiStore");
   },
 
   render() {
@@ -1056,12 +967,11 @@ const UchiStore = {
       const installed = this.library.includes(game.id);
 
       return `
-        <div class="uchi-store-card">
+        <div class="store-card">
           <div class="game-icon">${game.icon}</div>
           <h3>${game.name}</h3>
           <small>${game.type}</small>
           <p>${game.description}</p>
-
           <button data-game="${game.id}">
             ${installed ? "▶ Играть" : "⬇ Установить"}
           </button>
@@ -1077,65 +987,28 @@ const UchiStore = {
           this.library.push(id);
           this.save();
           this.render();
-          return;
+        } else {
+          UchiStoreGames.launch(id);
         }
-
-        UchiStoreGames.launch(id);
       };
     });
   }
 };
-/* UCHI GAMES 2.0 */
+
+
+/* ========================================
+   UCHI GAMES ENGINE
+======================================== */
 
 const UchiStoreGames = {
   frame: null,
   cleanup: null,
-
-  launch(id) {
-    this.stop();
-
-    const win = UchiAppWindow.create(
-      "uchiGameWindow",
-      "Uchi Games",
-      "🎮"
-    );
-
-    if (!win) return;
-
-    const games = {
-      "pixel-runner": ["🏃 Pixel Runner", () => this.pixelRunner(win)],
-      "cube-explorer": ["🧊 Cube Explorer", () => this.cubeExplorer(win)],
-      "space-adventure": ["🚀 Space Adventure", () => this.spaceAdventure(win)],
-      "speed-racer": ["🏎️ Speed Racer", () => this.speedRacer(win)]
-    };
-
-    const game = games[id];
-    if (!game) return;
-
-    const content = win.querySelector(".window-content");
-
-    content.innerHTML = `
-      <div style="padding:10px;color:white;background:#111522;min-height:100%">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <h3>${game[0]}</h3>
-          <button id="ugBack">← В магазин</button>
-        </div>
-        <div id="ugGameArea"></div>
-      </div>
-    `;
-
-    win.classList.add("active");
-
-    content.querySelector("#ugBack").onclick = () => {
-      this.stop();
-      UchiAppWindow.open("uchiStore");
-    };
-
-    game[1]();
-  },
+  running: false,
 
   stop() {
-    if (this.frame !== null) {
+    this.running = false;
+
+    if (this.frame) {
       cancelAnimationFrame(this.frame);
       this.frame = null;
     }
@@ -1146,59 +1019,146 @@ const UchiStoreGames = {
     }
   },
 
-  pixelRunner(win) {
-    const area = win.querySelector("#ugGameArea");
+  launch(id) {
+    this.stop();
 
-    area.innerHTML = `
-      <p>Пробел, стрелка вверх или кнопка — прыжок.</p>
-      <canvas id="ugCanvas" width="700" height="300"
-        style="width:100%;max-width:700px;background:#17223c;border-radius:12px"></canvas>
-      <p>Счёт: <b id="ugScore">0</b></p>
-      <button id="ugJump">⬆ Прыжок</button>
-      <button id="ugRestart">🔄 Заново</button>
-    `;
+    const game = UchiStore.games.find(item => item.id === id);
+    if (!game) return;
 
-    const canvas = area.querySelector("#ugCanvas");
-    const ctx = canvas.getContext("2d");
-    const scoreText = area.querySelector("#ugScore");
+    const win = UchiWindow.create(
+      "uchiGameWindow",
+      game.name,
+      game.icon,
+      "900px"
+    );
 
-    let player = { x: 65, y: 220, vy: 0, size: 28 };
-    let obstacles = [];
-    let score = 0;
-    let running = true;
-    let last = 0;
+    if (!win) return;
 
-    const jump = () => {
-      if (player.y >= 220) player.vy = -11;
+    const head = win.querySelector(".window-head");
+    const content = win.querySelector(".window-content");
+
+    head.querySelector(".game-back")?.remove();
+
+    const back = document.createElement("button");
+    back.className = "game-back";
+    back.textContent = "← В магазин";
+    back.style.cssText =
+      "border:0;border-radius:8px;padding:7px 12px;" +
+      "background:#d0bcff;color:#381e72;cursor:pointer";
+
+    head.appendChild(back);
+
+    back.onclick = () => {
+      this.stop();
+      UchiWindow.open("uchiStore");
     };
 
-    const key = e => {
-      if (e.code === "Space" || e.code === "ArrowUp") {
-        e.preventDefault();
+    content.style.cssText =
+      "padding:12px;overflow:auto;background:#111522;color:white";
+
+    UchiWindow.open("uchiGameWindow");
+
+    if (id === "pixel-runner") this.pixelRunner(content);
+    if (id === "cube-explorer") this.cubeExplorer(content);
+    if (id === "space-adventure") this.spaceAdventure(content);
+    if (id === "speed-racer") this.speedRacer(content);
+  },
+
+  makeCanvas(content, title, description, width = 700, height = 350) {
+    content.innerHTML = `
+      <h2>${title}</h2>
+      <p>${description}</p>
+      <canvas id="uchiGameCanvas"
+        width="${width}"
+        height="${height}"
+        style="display:block;width:100%;max-width:${width}px;
+        background:#101827;border-radius:12px">
+      </canvas>
+      <p id="uchiGameScore">Очки: 0</p>
+      <button id="uchiGameRestart">🔄 Заново</button>
+
+      <style>
+        #uchiGameRestart {
+          border:0;
+          border-radius:9px;
+          padding:10px 15px;
+          background:#d0bcff;
+          color:#381e72;
+          cursor:pointer;
+        }
+      </style>
+    `;
+
+    return {
+      canvas: content.querySelector("#uchiGameCanvas"),
+      ctx: content.querySelector("#uchiGameCanvas").getContext("2d"),
+      score: content.querySelector("#uchiGameScore"),
+      restart: content.querySelector("#uchiGameRestart")
+    };
+  },
+
+
+  /* PIXEL RUNNER */
+
+  pixelRunner(content) {
+    const ui = this.makeCanvas(
+      content,
+      "🏃 Pixel Runner",
+      "Пробел, стрелка вверх или кнопка — прыжок!",
+      700,
+      300
+    );
+
+    const ctx = ui.ctx;
+    const player = { x: 65, y: 220, vy: 0, size: 28 };
+
+    let obstacles = [];
+    let score = 0;
+    let last = 0;
+    let gameOver = false;
+
+    const jump = () => {
+      if (!gameOver && player.y >= 220) {
+        player.vy = -11;
+      }
+    };
+
+    const key = event => {
+      if (event.code === "Space" || event.code === "ArrowUp") {
+        event.preventDefault();
         jump();
       }
     };
 
     document.addEventListener("keydown", key);
-    area.querySelector("#ugJump").onclick = jump;
+
+    const button = document.createElement("button");
+    button.textContent = "⬆ Прыжок";
+    button.style.cssText =
+      "margin:8px;padding:10px;border:0;border-radius:9px;" +
+      "background:#d0bcff;color:#381e72";
+    content.appendChild(button);
+    button.onclick = jump;
 
     const reset = () => {
-      player = { x: 65, y: 220, vy: 0, size: 28 };
+      player.y = 220;
+      player.vy = 0;
       obstacles = [];
       score = 0;
-      running = true;
       last = 0;
-      scoreText.textContent = "0";
+      gameOver = false;
+      ui.score.textContent = "Очки: 0";
     };
 
-    area.querySelector("#ugRestart").onclick = () => {
-      cancelAnimationFrame(this.frame);
+    ui.restart.onclick = () => {
+      this.stop();
       reset();
+      this.running = true;
       this.frame = requestAnimationFrame(loop);
     };
 
     const loop = time => {
-      if (!running) return;
+      if (!this.running) return;
 
       const dt = Math.min((time - (last || time)) / 16.67, 2);
       last = time;
@@ -1208,85 +1168,93 @@ const UchiStoreGames = {
       ctx.fillStyle = "#263b60";
       ctx.fillRect(0, 250, 700, 50);
 
-      player.vy += 0.6 * dt;
-      player.y += player.vy * dt;
+      if (!gameOver) {
+        player.vy += 0.6 * dt;
+        player.y += player.vy * dt;
 
-      if (player.y > 220) {
-        player.y = 220;
-        player.vy = 0;
+        if (player.y > 220) {
+          player.y = 220;
+          player.vy = 0;
+        }
+
+        if (Math.random() < 0.025 * dt) {
+          obstacles.push({
+            x: 700,
+            w: 22,
+            h: 30 + Math.random() * 35
+          });
+        }
+
+        obstacles.forEach(o => {
+          o.x -= 5 * dt;
+
+          if (
+            player.x + player.size > o.x &&
+            player.x < o.x + o.w &&
+            player.y + player.size > 250 - o.h
+          ) {
+            gameOver = true;
+          }
+        });
+
+        obstacles = obstacles.filter(o => o.x > -40);
+        score += dt;
+        ui.score.textContent = "Очки: " + Math.floor(score / 5);
       }
 
       ctx.fillStyle = "#d0bcff";
       ctx.fillRect(player.x, player.y, player.size, player.size);
 
-      if (Math.random() < 0.025 * dt) {
-        obstacles.push({
-          x: 700,
-          w: 22,
-          h: 30 + Math.random() * 35
-        });
-      }
-
+      ctx.fillStyle = "#ff7979";
       obstacles.forEach(o => {
-        o.x -= 5 * dt;
-
-        ctx.fillStyle = "#ff7979";
         ctx.fillRect(o.x, 250 - o.h, o.w, o.h);
-
-        if (
-          player.x + player.size > o.x &&
-          player.x < o.x + o.w &&
-          player.y + player.size > 250 - o.h
-        ) {
-          running = false;
-        }
       });
 
-      obstacles = obstacles.filter(o => o.x > -40);
-
-      score += dt;
-      scoreText.textContent = Math.floor(score / 5);
-
-      if (!running) {
+      if (gameOver) {
         ctx.fillStyle = "white";
         ctx.font = "30px Arial";
         ctx.fillText("ИГРА ОКОНЧЕНА", 220, 130);
-        return;
       }
 
-      this.frame = requestAnimationFrame(loop);
+      if (!gameOver) {
+        this.frame = requestAnimationFrame(loop);
+      }
     };
 
+    this.running = true;
     this.cleanup = () => {
-      running = false;
       document.removeEventListener("keydown", key);
     };
 
     this.frame = requestAnimationFrame(loop);
   },
 
-  cubeExplorer(win) {
-    const area = win.querySelector("#ugGameArea");
 
-    area.innerHTML = `
-      <p>WASD — движение. Стрелки — обзор.</p>
-      <canvas id="ugCanvas" width="700" height="380"
-        style="width:100%;max-width:700px;background:#101827;border-radius:12px"></canvas>
-      <p id="ugPosition">Позиция: 0, 0</p>
-    `;
+  /* CUBE EXPLORER */
 
-    const canvas = area.querySelector("#ugCanvas");
-    const ctx = canvas.getContext("2d");
-    const position = area.querySelector("#ugPosition");
+  cubeExplorer(content) {
+    const ui = this.makeCanvas(
+      content,
+      "🧊 Cube Explorer",
+      "WASD — движение. Стрелки — обзор.",
+      700,
+      380
+    );
 
+    const ctx = ui.ctx;
     const keys = {};
+
     let x = 0;
     let z = 0;
     let angle = 0;
-    let running = true;
 
-    const keydown = e => { keys[e.key.toLowerCase()] = true; };
-    const keyup = e => { keys[e.key.toLowerCase()] = false; };
+    const keydown = event => {
+      keys[event.key.toLowerCase()] = true;
+    };
+
+    const keyup = event => {
+      keys[event.key.toLowerCase()] = false;
+    };
 
     document.addEventListener("keydown", keydown);
     document.addEventListener("keyup", keyup);
@@ -1316,8 +1284,16 @@ const UchiStoreGames = {
       ctx.fill();
     };
 
+    const reset = () => {
+      x = 0;
+      z = 0;
+      angle = 0;
+    };
+
+    ui.restart.onclick = reset;
+
     const loop = () => {
-      if (!running) return;
+      if (!this.running) return;
 
       if (keys.w || keys.arrowup) z += 0.12;
       if (keys.s || keys.arrowdown) z -= 0.12;
@@ -1348,14 +1324,15 @@ const UchiStoreGames = {
 
       drawCube(350 + Math.sin(angle) * 30, 190, 65, "#d0bcff");
 
-      position.textContent =
+      ui.score.textContent =
         "Позиция: " + x.toFixed(1) + ", " + z.toFixed(1);
 
       this.frame = requestAnimationFrame(loop);
     };
 
+    this.running = true;
+
     this.cleanup = () => {
-      running = false;
       document.removeEventListener("keydown", keydown);
       document.removeEventListener("keyup", keyup);
     };
@@ -1363,27 +1340,23 @@ const UchiStoreGames = {
     this.frame = requestAnimationFrame(loop);
   },
 
-  spaceAdventure(win) {
-    const area = win.querySelector("#ugGameArea");
 
-    area.innerHTML = `
-      <p>Управляй кораблём стрелками или кнопками.</p>
-      <canvas id="ugCanvas" width="700" height="350"
-        style="width:100%;max-width:700px;background:#070b20;border-radius:12px"></canvas>
-      <p>Очки: <b id="ugScore">0</b></p>
-      <button id="ugLeft">⬅</button>
-      <button id="ugRight">➡</button>
-      <button id="ugRestart">🔄 Заново</button>
-    `;
+  /* SPACE ADVENTURE */
 
-    const canvas = area.querySelector("#ugCanvas");
-    const ctx = canvas.getContext("2d");
-    const scoreText = area.querySelector("#ugScore");
+  spaceAdventure(content) {
+    const ui = this.makeCanvas(
+      content,
+      "🚀 Space Adventure",
+      "Управляй кораблём стрелками или кнопками.",
+      700,
+      350
+    );
+
+    const ctx = ui.ctx;
 
     let ship = 350;
     let stars = [];
     let score = 0;
-    let running = true;
     let left = false;
     let right = false;
 
@@ -1395,21 +1368,40 @@ const UchiStoreGames = {
       });
     }
 
-    const keydown = e => {
-      if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") left = true;
-      if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") right = true;
+    const keydown = event => {
+      if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
+        left = true;
+      }
+
+      if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
+        right = true;
+      }
     };
 
-    const keyup = e => {
-      if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") left = false;
-      if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") right = false;
+    const keyup = event => {
+      if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
+        left = false;
+      }
+
+      if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
+        right = false;
+      }
     };
 
     document.addEventListener("keydown", keydown);
     document.addEventListener("keyup", keyup);
 
-    const leftButton = area.querySelector("#ugLeft");
-    const rightButton = area.querySelector("#ugRight");
+    const controls = document.createElement("div");
+
+    controls.innerHTML = `
+      <button id="spaceLeft">⬅</button>
+      <button id="spaceRight">➡</button>
+    `;
+
+    content.appendChild(controls);
+
+    const leftButton = controls.querySelector("#spaceLeft");
+    const rightButton = controls.querySelector("#spaceRight");
 
     leftButton.onpointerdown = () => left = true;
     leftButton.onpointerup = leftButton.onpointerleave =
@@ -1422,21 +1414,16 @@ const UchiStoreGames = {
     const reset = () => {
       ship = 350;
       score = 0;
-      running = true;
       stars.forEach(s => {
         s.y = Math.random() * 350;
       });
-      scoreText.textContent = "0";
+      ui.score.textContent = "Очки: 0";
     };
 
-    area.querySelector("#ugRestart").onclick = () => {
-      cancelAnimationFrame(this.frame);
-      reset();
-      this.frame = requestAnimationFrame(loop);
-    };
+    ui.restart.onclick = reset;
 
     const loop = () => {
-      if (!running) return;
+      if (!this.running) return;
 
       if (left) ship -= 5;
       if (right) ship += 5;
@@ -1467,15 +1454,17 @@ const UchiStoreGames = {
       ctx.fill();
 
       score++;
-      scoreText.textContent = score;
+      ui.score.textContent = "Очки: " + score;
 
       this.frame = requestAnimationFrame(loop);
     };
 
+    this.running = true;
+
     this.cleanup = () => {
-      running = false;
       left = false;
       right = false;
+
       document.removeEventListener("keydown", keydown);
       document.removeEventListener("keyup", keyup);
     };
@@ -1483,45 +1472,61 @@ const UchiStoreGames = {
     this.frame = requestAnimationFrame(loop);
   },
 
-  speedRacer(win) {
-    const area = win.querySelector("#ugGameArea");
 
-    area.innerHTML = `
-      <p>Управляй машиной стрелками или кнопками.</p>
-      <canvas id="ugCanvas" width="700" height="380"
-        style="width:100%;max-width:700px;background:#233b32;border-radius:12px"></canvas>
-      <p>Очки: <b id="ugScore">0</b></p>
-      <button id="ugLeft">⬅ Влево</button>
-      <button id="ugRight">Вправо ➡</button>
-      <button id="ugRestart">🔄 Заново</button>
-    `;
+  /* SPEED RACER */
 
-    const canvas = area.querySelector("#ugCanvas");
-    const ctx = canvas.getContext("2d");
-    const scoreText = area.querySelector("#ugScore");
+  speedRacer(content) {
+    const ui = this.makeCanvas(
+      content,
+      "🏎️ Speed Racer",
+      "Управляй машиной стрелками или кнопками.",
+      700,
+      380
+    );
+
+    const ctx = ui.ctx;
 
     let car = 350;
     let score = 0;
-    let running = true;
     let left = false;
     let right = false;
-    let roadOffset = 0;
+    let speed = 4;
+    let offset = 0;
 
-    const keydown = e => {
-      if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") left = true;
-      if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") right = true;
+    const keydown = event => {
+      if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
+        left = true;
+      }
+
+      if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
+        right = true;
+      }
     };
 
-    const keyup = e => {
-      if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") left = false;
-      if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") right = false;
+    const keyup = event => {
+      if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
+        left = false;
+      }
+
+      if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
+        right = false;
+      }
     };
 
     document.addEventListener("keydown", keydown);
     document.addEventListener("keyup", keyup);
 
-    const leftButton = area.querySelector("#ugLeft");
-    const rightButton = area.querySelector("#ugRight");
+    const controls = document.createElement("div");
+
+    controls.innerHTML = `
+      <button id="raceLeft">⬅ Влево</button>
+      <button id="raceRight">Вправо ➡</button>
+    `;
+
+    content.appendChild(controls);
+
+    const leftButton = controls.querySelector("#raceLeft");
+    const rightButton = controls.querySelector("#raceRight");
 
     leftButton.onpointerdown = () => left = true;
     leftButton.onpointerup = leftButton.onpointerleave =
@@ -1534,19 +1539,15 @@ const UchiStoreGames = {
     const reset = () => {
       car = 350;
       score = 0;
-      roadOffset = 0;
-      running = true;
-      scoreText.textContent = "0";
+      speed = 4;
+      offset = 0;
+      ui.score.textContent = "Очки: 0";
     };
 
-    area.querySelector("#ugRestart").onclick = () => {
-      cancelAnimationFrame(this.frame);
-      reset();
-      this.frame = requestAnimationFrame(loop);
-    };
+    ui.restart.onclick = reset;
 
     const loop = () => {
-      if (!running) return;
+      if (!this.running) return;
 
       if (left) car -= 5;
       if (right) car += 5;
@@ -1564,14 +1565,14 @@ const UchiStoreGames = {
       ctx.strokeStyle = "#fff";
       ctx.lineWidth = 5;
       ctx.setLineDash([25, 25]);
-      ctx.lineDashOffset = -roadOffset;
+      ctx.lineDashOffset = -offset;
+
       ctx.beginPath();
       ctx.moveTo(350, 0);
       ctx.lineTo(350, 380);
       ctx.stroke();
-      ctx.setLineDash([]);
 
-      roadOffset += 4;
+      ctx.setLineDash([]);
 
       ctx.fillStyle = "#ffcc66";
       ctx.fillRect(car - 18, 290, 36, 60);
@@ -1580,16 +1581,23 @@ const UchiStoreGames = {
       ctx.fillRect(car - 13, 300, 8, 15);
       ctx.fillRect(car + 5, 300, 8, 15);
 
+      offset += speed;
+
       score++;
-      scoreText.textContent = score;
+
+      if (score % 500 === 0) speed += 0.5;
+
+      ui.score.textContent = "Очки: " + score;
 
       this.frame = requestAnimationFrame(loop);
     };
 
+    this.running = true;
+
     this.cleanup = () => {
-      running = false;
       left = false;
       right = false;
+
       document.removeEventListener("keydown", keydown);
       document.removeEventListener("keyup", keyup);
     };
@@ -1599,11 +1607,35 @@ const UchiStoreGames = {
 };
 
 
-/* SYSTEM STARTUP */
+/* ========================================
+   STOP GAME WHEN ITS WINDOW CLOSES
+======================================== */
+
+if (
+  typeof UchiDesktop !== "undefined" &&
+  !UchiDesktop.uchiGameClosePatched
+) {
+  const originalClose = UchiDesktop.close.bind(UchiDesktop);
+
+  UchiDesktop.close = function(win) {
+    if (win && win.id === "uchiGameWindow") {
+      UchiStoreGames.stop();
+    }
+
+    originalClose(win);
+  };
+
+  UchiDesktop.uchiGameClosePatched = true;
+}
+
+
+/* ========================================
+   STARTUP
+======================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
-  UchiStore.init();
   UchiSettings.loadWallpaper();
-});
+  UchiStore.init();
 
-console.log("Uchi OS 0.8 — Apps loaded!");
+  console.log("Uchi OS 0.8 — Apps loaded!");
+});
