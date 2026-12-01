@@ -15,8 +15,9 @@ const UchiChatly = {
 
     win.style.width = "96vw";
     win.style.height = "90vh";
-    win.style.left = "2vw";
-    win.style.top = "2vh";
+    win.style.left = "50%";
+win.style.top = "50%";
+win.style.transform = "translate(-50%, -50%)";
 
     const content = win.querySelector(".window-content");
 
