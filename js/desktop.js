@@ -1,3 +1,4 @@
+
 /* Uchi OS — Desktop Manager */
 
 const UchiDesktop = {
@@ -11,14 +12,21 @@ const UchiDesktop = {
   },
 
   openWindow(id) {
-    const windowElement = document.getElementById(id);
+    const element = document.getElementById(id);
 
-    if (!windowElement) {
-      console.warn("Application not found:", id);
-      return;
+    if (!element || !element.classList.contains("window")) {
+      console.warn("Uchi OS: окно не найдено:", id);
+      return false;
     }
 
-    windowElement.style.display = "block";
+    this.closeWindows();
+
+    element.style.display = "block";
+
+    const menu = document.getElementById("startMenu");
+    if (menu) menu.style.display = "none";
+
+    return true;
   },
 
   closeWindows() {
