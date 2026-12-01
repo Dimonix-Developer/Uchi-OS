@@ -774,3 +774,400 @@ console.log("Uchi OS 0.6 loaded!");
     })[char]);
   }
 })();
+
+/* UCHI STORE 1.0 */
+
+(() => {
+  document.addEventListener("DOMContentLoaded", () => {
+    const desktop = document.getElementById("desktop");
+    if (!desktop) return;
+
+    const icons = document.querySelector(".icons");
+    const startGrid = document.querySelector(".start-grid");
+
+    function openStore() {
+      if (typeof UchiDesktop !== "undefined") {
+        UchiDesktop.openWindow("uchiStore");
+      }
+    }
+
+    if (icons && !document.getElementById("storeDesktopIcon")) {
+      const icon = document.createElement("div");
+      icon.className = "app-icon";
+      icon.id = "storeDesktopIcon";
+      icon.innerHTML = "<div>🛍️</div>Uchi Store";
+      icon.addEventListener("click", openStore);
+      icons.appendChild(icon);
+    }
+
+    if (startGrid && !document.getElementById("storeStartButton")) {
+      const button = document.createElement("button");
+      button.className = "start-app";
+      button.id = "storeStartButton";
+      button.textContent = "🛍️ Uchi Store";
+      button.addEventListener("click", openStore);
+      startGrid.appendChild(button);
+    }
+
+    if (document.getElementById("uchiStore")) return;
+
+    const win = document.createElement("div");
+    win.className = "window";
+    win.id = "uchiStore";
+    win.style.width = "min(1100px, 95%)";
+    win.style.height = "min(750px, 85vh)";
+    win.style.minHeight = "450px";
+
+    win.innerHTML = `
+      <div class="window-head">🛍️ Uchi Store</div>
+
+      <div class="window-content" style="
+        padding:0;
+        height:calc(100% - 45px);
+        overflow:auto;
+        background:#111827;
+        color:white;
+      ">
+        <div style="
+          padding:25px;
+          background:linear-gradient(120deg,#453078,#176c91);
+        ">
+          <h1 style="margin:0">🛍️ Uchi Store</h1>
+          <p>Открывай новые миры и играй прямо в Uchi OS!</p>
+          <input id="storeSearch"
+            placeholder="🔎 Найти игру..."
+            style="
+              box-sizing:border-box;
+              width:100%;
+              max-width:500px;
+              padding:13px;
+              border:0;
+              border-radius:12px;
+              background:#fff;
+              color:#111;
+            ">
+        </div>
+
+        <div style="padding:18px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
+            <button data-category="all">🎮 Все игры</button>
+            <button data-category="2d">🟦 2D</button>
+            <button data-category="3d">🧊 3D</button>
+            <button data-category="library">📚 Моя библиотека</button>
+          </div>
+
+          <div id="storeGames" style="
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+            gap:15px;
+          "></div>
+        </div>
+
+        <style>
+          #uchiStore button {
+            cursor:pointer;
+            border:0;
+            border-radius:10px;
+            padding:10px 14px;
+            background:#d0bcff;
+            color:#381e72;
+          }
+          .store-card {
+            background:#202b40;
+            border:1px solid #35435c;
+            border-radius:16px;
+            overflow:hidden;
+          }
+          .store-cover {
+            height:125px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:65px;
+            background:linear-gradient(135deg,#344d72,#633c86);
+          }
+          .store-info {padding:14px}
+          .store-info p {color:#b8c3d6;font-size:13px}
+        </style>
+      </div>
+    `;
+
+    desktop.appendChild(win);
+
+    const gamesContainer = win.querySelector("#storeGames");
+    const searchInput = win.querySelector("#storeSearch");
+
+    const games = [
+      {
+        id:"pixel-runner",
+        name:"Pixel Runner",
+        category:"2d",
+        icon:"🏃",
+        description:"Пиксельный платформер. Собирай очки и преодолевай препятствия!",
+        version:"1.0"
+      },
+      {
+        id:"cube-explorer",
+        name:"Cube Explorer",
+        category:"3d",
+        icon:"🧊",
+        description:"Исследуй небольшой трёхмерный мир из кубов!",
+        version:"1.0"
+      },
+      {
+        id:"space-adventure",
+        name:"Space Adventure",
+        category:"2d",
+        icon:"🚀",
+        description:"Космическое приключение среди звёзд.",
+        version:"1.0"
+      },
+      {
+        id:"speed-racer",
+        name:"Speed Racer",
+        category:"3d",
+        icon:"🏎️",
+        description:"Попробуй себя в роли гонщика!",
+        version:"1.0"
+      }
+    ];
+
+    let currentCategory = "all";
+
+    function getLibrary() {
+      try {
+        return JSON.parse(localStorage.getItem("uchi-store-library")) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLibrary(library) {
+      localStorage.setItem("uchi-store-library", JSON.stringify(library));
+    }
+
+    function renderGames() {
+      const query = searchInput.value.trim().toLowerCase();
+      const library = getLibrary();
+
+      const filtered = games.filter(game => {
+        const matchesSearch =
+          game.name.toLowerCase().includes(query) ||
+          game.description.toLowerCase().includes(query);
+
+        const matchesCategory =
+          currentCategory === "all" ||
+          (currentCategory === "library"
+            ? library.includes(game.id)
+            : game.category === currentCategory);
+
+        return matchesSearch && matchesCategory;
+      });
+
+      gamesContainer.innerHTML = "";
+
+      if (!filtered.length) {
+        gamesContainer.innerHTML =
+          "<p>Игры не найдены. Попробуй изменить поиск.</p>";
+        return;
+      }
+
+      filtered.forEach(game => {
+        const installed = library.includes(game.id);
+
+        const card = document.createElement("div");
+        card.className = "store-card";
+
+        const cover = document.createElement("div");
+        cover.className = "store-cover";
+        cover.textContent = game.icon;
+
+        const info = document.createElement("div");
+        info.className = "store-info";
+
+        const title = document.createElement("h3");
+        title.textContent = game.name;
+
+        const description = document.createElement("p");
+        description.textContent = game.description;
+
+        const category = document.createElement("p");
+        category.textContent =
+          (game.category === "2d" ? "🟦 2D" : "🧊 3D") +
+          " • Версия " + game.version;
+
+        const button = document.createElement("button");
+        button.textContent = installed ? "▶ Играть" : "⬇ Добавить в библиотеку";
+
+        button.addEventListener("click", () => {
+          if (!installed) {
+            const updated = getLibrary();
+            if (!updated.includes(game.id)) updated.push(game.id);
+            saveLibrary(updated);
+            renderGames();
+            return;
+          }
+
+          UchiStoreGames.launch(game.id);
+        });
+
+        info.append(title, description, category, button);
+        card.append(cover, info);
+        gamesContainer.appendChild(card);
+      });
+    }
+
+    win.querySelectorAll("[data-category]").forEach(button => {
+      button.addEventListener("click", () => {
+        currentCategory = button.dataset.category;
+        renderGames();
+      });
+    });
+
+    searchInput.addEventListener("input", renderGames);
+
+    renderGames();
+  });
+})();
+
+/* UCHI STORE — GAME LAUNCHER */
+
+const UchiStoreGames = {
+  launch(id) {
+    if (typeof UchiDesktop === "undefined") return;
+
+    let gameWindow = document.getElementById("uchiGameWindow");
+
+    if (!gameWindow) {
+      gameWindow = document.createElement("div");
+      gameWindow.id = "uchiGameWindow";
+      gameWindow.className = "window";
+      gameWindow.style.width = "min(900px,95%)";
+      gameWindow.style.height = "min(650px,85vh)";
+      gameWindow.innerHTML = `
+        <div class="window-head">🎮 Uchi Games</div>
+        <div class="window-content" id="uchiGameContent"
+          style="padding:20px;background:#111827;color:white;height:calc(100% - 45px);overflow:auto">
+        </div>
+      `;
+      document.getElementById("desktop").appendChild(gameWindow);
+    }
+
+    const content = gameWindow.querySelector("#uchiGameContent");
+
+    if (id === "pixel-runner") {
+      content.innerHTML = `
+        <h2>🏃 Pixel Runner</h2>
+        <p>Мини-игра: нажимай кнопку, чтобы прыгать через препятствия.</p>
+        <div id="runnerScore">Очки: 0</div>
+        <div style="height:180px;background:#26344a;border-radius:12px;display:flex;align-items:end;justify-content:center;overflow:hidden">
+          <div id="runnerPlayer" style="font-size:45px">🏃</div>
+        </div>
+        <button id="runnerJump">⬆ Прыгать</button>
+        <button id="runnerReset">↻ Заново</button>
+      `;
+
+      let score = 0;
+      const scoreLabel = content.querySelector("#runnerScore");
+      const player = content.querySelector("#runnerPlayer");
+
+      content.querySelector("#runnerJump").onclick = () => {
+        score++;
+        scoreLabel.textContent = "Очки: " + score;
+        player.style.transform = "translateY(-35px)";
+        setTimeout(() => player.style.transform = "", 180);
+      };
+
+      content.querySelector("#runnerReset").onclick = () => {
+        score = 0;
+        scoreLabel.textContent = "Очки: 0";
+      };
+    }
+
+    if (id === "cube-explorer") {
+      content.innerHTML = `
+        <h2>🧊 Cube Explorer</h2>
+        <p>Исследуй трёхмерный мир. Используй кнопки, чтобы вращать куб.</p>
+        <div style="height:300px;display:flex;align-items:center;justify-content:center;perspective:700px;background:#18263c;border-radius:15px">
+          <div id="explorerCube" style="
+            width:110px;height:110px;
+            background:linear-gradient(135deg,#9b8cff,#327bd2);
+            transform-style:preserve-3d;
+            box-shadow:0 0 35px #7588ff;
+          "></div>
+        </div>
+        <button id="cubeLeft">↶ Влево</button>
+        <button id="cubeRight">↷ Вправо</button>
+        <button id="cubeUp">⬆ Вверх</button>
+      `;
+
+      let x = 25;
+      let y = 35;
+      const cube = content.querySelector("#explorerCube");
+
+      const update = () => {
+        cube.style.transform = `rotateX(${x}deg) rotateY(${y}deg)`;
+      };
+
+      content.querySelector("#cubeLeft").onclick = () => {
+        y -= 20;
+        update();
+      };
+      content.querySelector("#cubeRight").onclick = () => {
+        y += 20;
+        update();
+      };
+      content.querySelector("#cubeUp").onclick = () => {
+        x -= 20;
+        update();
+      };
+    }
+
+    if (id === "space-adventure") {
+      content.innerHTML = `
+        <h2>🚀 Space Adventure</h2>
+        <p>Исследуй космос! Нажимай кнопки, чтобы собирать звёзды.</p>
+        <div id="spaceScore">⭐ Звёзды: 0</div>
+        <div style="padding:35px;text-align:center;background:#18263c;border-radius:15px;font-size:65px">
+          🚀
+        </div>
+        <button id="spaceCollect">⭐ Собрать звезду</button>
+      `;
+
+      let stars = 0;
+      content.querySelector("#spaceCollect").onclick = () => {
+        stars++;
+        content.querySelector("#spaceScore").textContent =
+          "⭐ Звёзды: " + stars;
+      };
+    }
+
+    if (id === "speed-racer") {
+      content.innerHTML = `
+        <h2>🏎️ Speed Racer</h2>
+        <p>Мини-гонка на скорость. Нажимай газ!</p>
+        <div style="padding:35px;text-align:center;background:#26344a;border-radius:15px;font-size:65px">
+          🏎️
+        </div>
+        <div id="raceSpeed">Скорость: 0 км/ч</div>
+        <button id="raceGas">🏁 Газ!</button>
+        <button id="raceBrake">Тормоз</button>
+      `;
+
+      let speed = 0;
+      const label = content.querySelector("#raceSpeed");
+
+      content.querySelector("#raceGas").onclick = () => {
+        speed = Math.min(300, speed + 20);
+        label.textContent = "Скорость: " + speed + " км/ч";
+      };
+
+      content.querySelector("#raceBrake").onclick = () => {
+        speed = Math.max(0, speed - 30);
+        label.textContent = "Скорость: " + speed + " км/ч";
+      };
+    }
+
+    UchiDesktop.openWindow("uchiGameWindow");
+  }
+};
