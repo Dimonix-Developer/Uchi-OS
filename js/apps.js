@@ -1,5 +1,5 @@
 
-/* Uchi OS 0.5 — Apps + Files + Settings */
+/* Uchi OS 0.6 — Apps + Files + Settings + Uchi Browser */
 
 const UchiApps = {
   installed: [
@@ -278,7 +278,7 @@ const UchiSettings = {
 
         <hr>
         <h3>💻 О системе</h3>
-        <p>Uchi OS 0.5 — Personalization</p>
+        <p>Uchi OS 0.6</p>
       `;
 
       const input = content.querySelector("#uchiWallpaperInput");
@@ -382,13 +382,11 @@ const UchiSettings = {
   }
 };
 
-console.log("Uchi OS 0.5 loaded!");
+console.log("Uchi OS 0.6 loaded!");
 
-/* Uchi OS — Uchi Browser */
+/* UCHI BROWSER */
 
 (() => {
-  const HOME = "https://www.google.com/";
-
   document.addEventListener("DOMContentLoaded", () => {
     const desktop = document.getElementById("desktop");
     if (!desktop) return;
@@ -431,6 +429,7 @@ console.log("Uchi OS 0.5 loaded!");
 
     win.innerHTML = `
       <div class="window-head">🌐 Uchi Browser</div>
+
       <div class="window-content"
         style="padding:0;display:flex;flex-direction:column;height:calc(100% - 45px)">
 
@@ -439,144 +438,339 @@ console.log("Uchi OS 0.5 loaded!");
           <button id="browserForward">▶</button>
           <button id="browserReload">🔄</button>
           <button id="browserHome">🏠</button>
+
           <input id="browserAddress" type="text"
-            placeholder="Введите адрес сайта..."
+            placeholder="Введите адрес или поисковый запрос..."
             style="flex:1;min-width:120px;padding:9px;border-radius:8px;border:1px solid #555;background:#111;color:white">
+
           <button id="browserGo">Перейти</button>
         </div>
 
         <div id="browserNotice"
-          style="padding:6px 10px;background:#303746;color:#ddd;font-size:12px">
+          style="padding:7px 10px;background:#303746;color:#ddd;font-size:12px">
           Добро пожаловать в Uchi Browser!
         </div>
 
-        <iframe id="browserFrame"
-          title="Uchi Browser"
-          style="flex:1;width:100%;border:0;background:white"
-          referrerpolicy="no-referrer">
-        </iframe>
+        <div id="browserPage"
+          style="flex:1;overflow:auto;background:#111827;color:white">
+        </div>
       </div>
     `;
 
     desktop.appendChild(win);
 
-    const frame = win.querySelector("#browserFrame");
     const address = win.querySelector("#browserAddress");
     const notice = win.querySelector("#browserNotice");
-    
-const externalButton = document.createElement("button");
-externalButton.textContent = "↗ Открыть в браузере";
-externalButton.style.margin = "6px";
-externalButton.onclick = () => {
-  const url = address.value.trim();
-  if (url) {
-    window.open(url, "_blank", "noopener,noreferrer");
-  }
-};
-
-notice.after(externalButton);
+    const page = win.querySelector("#browserPage");
 
     let history = [];
     let historyIndex = -1;
+    let searchRequest = 0;
 
-    function navigate(value, save = true) {
-      let url = value.trim();
-      if (!url) return;
+    function addHistory(entry) {
+      history = history.slice(0, historyIndex + 1);
+      history.push(entry);
+      historyIndex = history.length - 1;
+    }
 
-      if (!/^https?:\/\//i.test(url)) {
-        if (url.includes(".") && !url.includes(" ")) {
-          url = "https://" + url;
-        } else {
-          url = "https://www.google.com/search?q=" + encodeURIComponent(url);
-        }
-      }
+    function showHome(save = true) {
+      if (save) addHistory({ type: "home" });
+
+      address.value = "";
+      notice.textContent = "Домашняя страница";
+
+      page.innerHTML = `
+        <div style="
+          min-height:100%;
+          display:flex;
+          flex-direction:column;
+          align-items:center;
+          justify-content:center;
+          padding:25px;
+          box-sizing:border-box;
+          text-align:center;
+        ">
+          <div style="font-size:75px">🌐</div>
+          <h1 style="font-size:34px;margin:12px 0">Uchi Browser</h1>
+          <p style="color:#aab4ca">Твой интернет — твои правила!</p>
+
+          <form id="uchiSearch" style="
+            width:min(520px,100%);
+            display:flex;
+            gap:8px;
+            margin-top:20px;
+          ">
+            <input id="uchiSearchInput"
+              placeholder="Что будем искать?"
+              style="
+                flex:1;
+                min-width:0;
+                padding:14px;
+                border-radius:12px;
+                border:1px solid #555;
+                background:#202b40;
+                color:white;
+              ">
+
+            <button style="
+              padding:12px 16px;
+              border:0;
+              border-radius:12px;
+              background:#d0bcff;
+              color:#381e72;
+              cursor:pointer;
+            ">🔎</button>
+          </form>
+
+          <p style="font-size:12px;color:#8995aa;margin-top:14px">
+            Внутренний поиск работает через Википедию
+          </p>
+        </div>
+      `;
+
+      page.querySelector("#uchiSearch").addEventListener("submit", event => {
+        event.preventDefault();
+
+        const query = page.querySelector("#uchiSearchInput").value.trim();
+        if (query) search(query);
+      });
+    }
+
+    async function search(query, save = true) {
+      query = query.trim();
+      if (!query) return;
+
+      if (save) addHistory({ type: "search", query });
+
+      const requestId = ++searchRequest;
+
+      address.value = query;
+      notice.textContent = "Ищем: " + query;
+
+      page.innerHTML = `
+        <div style="padding:25px">
+          <h2>🔎 Результаты поиска</h2>
+          <p>Ищем информацию...</p>
+        </div>
+      `;
 
       try {
-        new URL(url);
-      } catch {
-        notice.textContent = "Не удалось распознать адрес.";
+        const url =
+          "https://ru.wikipedia.org/w/api.php" +
+          "?action=query" +
+          "&list=search" +
+          "&srsearch=" + encodeURIComponent(query) +
+          "&format=json" +
+          "&origin=*" +
+          "&utf8=1" +
+          "&srlimit=10";
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error("Ошибка поиска");
+        }
+
+        const data = await response.json();
+
+        if (requestId !== searchRequest) return;
+
+        const results = data.query?.search || [];
+
+        page.innerHTML = `
+          <div style="padding:20px;max-width:850px;margin:auto">
+            <h2>🔎 Результаты поиска</h2>
+            <p style="color:#aab4ca">
+              Запрос: ${UchiBrowserEscape(query)}
+            </p>
+            <div id="uchiResults"></div>
+            <button id="uchiGoogleSearch" style="
+              margin-top:20px;
+              padding:12px 16px;
+              border:0;
+              border-radius:10px;
+              background:#d0bcff;
+              color:#381e72;
+              cursor:pointer;
+            ">🌐 Искать этот запрос в Google</button>
+          </div>
+        `;
+
+        const resultsContainer = page.querySelector("#uchiResults");
+
+        if (!results.length) {
+          resultsContainer.innerHTML =
+            "<p>Ничего не найдено. Попробуй другой запрос.</p>";
+        } else {
+          results.forEach(result => {
+            const card = document.createElement("div");
+
+            card.style.cssText = `
+              padding:15px;
+              margin:12px 0;
+              border-radius:12px;
+              background:#202b40;
+              border:1px solid #35435c;
+            `;
+
+            const title = document.createElement("h3");
+            title.textContent = result.title;
+            title.style.margin = "0 0 8px";
+
+            const snippet = document.createElement("p");
+            snippet.textContent = result.snippet
+              .replace(/<[^>]*>/g, "")
+              .replace(/&quot;/g, '"')
+              .replace(/&amp;/g, "&")
+              .replace(/&lt;/g, "<")
+              .replace(/&gt;/g, ">");
+            snippet.style.cssText = "color:#c3ccdc;margin:0 0 10px";
+
+            const link = document.createElement("a");
+            link.href =
+              "https://ru.wikipedia.org/wiki/" +
+              encodeURIComponent(result.title.replace(/ /g, "_"));
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Открыть статью ↗";
+            link.style.color = "#cbb5ff";
+
+            card.append(title, snippet, link);
+            resultsContainer.appendChild(card);
+          });
+        }
+
+        page.querySelector("#uchiGoogleSearch").addEventListener("click", () => {
+          window.open(
+            "https://www.google.com/search?q=" + encodeURIComponent(query),
+            "_blank",
+            "noopener,noreferrer"
+          );
+        });
+
+        notice.textContent = "Найдено результатов: " + results.length;
+
+      } catch (error) {
+        if (requestId !== searchRequest) return;
+
+        notice.textContent = "Не удалось выполнить поиск";
+
+        page.innerHTML = `
+          <div style="padding:25px">
+            <h2>⚠️ Ошибка поиска</h2>
+            <p>Проверь подключение к интернету и попробуй ещё раз.</p>
+            <button id="uchiRetry">Повторить</button>
+          </div>
+        `;
+
+        page.querySelector("#uchiRetry").onclick = () => search(query, false);
+      }
+    }
+
+    function navigate(value, save = true) {
+      let input = value.trim();
+      if (!input) return;
+
+      // Если это похоже на адрес сайта — открываем сайт.
+      if (
+        /^https?:\/\//i.test(input) ||
+        (input.includes(".") && !input.includes(" "))
+      ) {
+        let url = input;
+
+        if (!/^https?:\/\//i.test(url)) {
+          url = "https://" + url;
+        }
+
+        try {
+          new URL(url);
+        } catch {
+          notice.textContent = "Не удалось распознать адрес.";
+          return;
+        }
+
+        if (save) addHistory({ type: "url", url });
+
+        address.value = url;
+        notice.textContent = "Загружается: " + url;
+
+        page.innerHTML = `
+          <iframe
+            src="${url}"
+            title="Uchi Browser"
+            style="width:100%;height:100%;min-height:400px;border:0;background:white"
+            referrerpolicy="no-referrer"
+          ></iframe>
+          <p style="padding:10px;color:#c3ccdc">
+            Если сайт не отображается, он может запрещать встроенный просмотр.
+          </p>
+        `;
+
         return;
       }
 
-      if (save) {
-        history = history.slice(0, historyIndex + 1);
-        history.push(url);
-        historyIndex++;
-      }
-
-      address.value = url;
-      frame.src = url;
-      notice.textContent = "Загружается: " + url;
+      // Обычный текст отправляем во внутренний поиск.
+      search(input, save);
     }
 
-    win.querySelector("#browserGo").onclick = () => navigate(address.value);
+    function goHistory(direction) {
+      const next = historyIndex + direction;
+
+      if (next < 0 || next >= history.length) return;
+
+      historyIndex = next;
+      const entry = history[historyIndex];
+
+      if (entry.type === "home") {
+        showHome(false);
+      } else if (entry.type === "search") {
+        search(entry.query, false);
+      } else if (entry.type === "url") {
+        navigate(entry.url, false);
+      }
+    }
+
+    win.querySelector("#browserGo").onclick = () => {
+      navigate(address.value);
+    };
+
     address.addEventListener("keydown", event => {
       if (event.key === "Enter") navigate(address.value);
     });
 
-    win.querySelector("#browserHome").onclick = () => navigate(HOME);
+    win.querySelector("#browserHome").onclick = () => showHome();
+
+    win.querySelector("#browserBack").onclick = () => goHistory(-1);
+
+    win.querySelector("#browserForward").onclick = () => goHistory(1);
 
     win.querySelector("#browserReload").onclick = () => {
-      if (historyIndex >= 0) navigate(history[historyIndex], false);
-    };
+      if (historyIndex < 0) {
+        showHome();
+        return;
+      }
 
-    win.querySelector("#browserBack").onclick = () => {
-      if (historyIndex > 0) {
-        historyIndex--;
-        navigate(history[historyIndex], false);
+      const entry = history[historyIndex];
+
+      if (entry.type === "search") {
+        search(entry.query, false);
+      } else if (entry.type === "url") {
+        navigate(entry.url, false);
+      } else {
+        showHome(false);
       }
     };
 
-    win.querySelector("#browserForward").onclick = () => {
-      if (historyIndex < history.length - 1) {
-        historyIndex++;
-        navigate(history[historyIndex], false);
-      }
-    };
-
-    frame.addEventListener("load", () => {
-      notice.textContent = "Страница загружена. Некоторые сайты могут запрещать встроенный просмотр.";
-    });
-     // Домашняя страница Uchi Browser
-    frame.removeAttribute("src");
-
-    const home = document.createElement("div");
-    home.style.cssText = `
-      flex:1;
-      display:flex;
-      flex-direction:column;
-      align-items:center;
-      justify-content:center;
-      background:#111827;
-      color:white;
-      padding:20px;
-      text-align:center;
-    `;
-
-    home.innerHTML = `
-      <div style="font-size:65px">🌐</div>
-      <h1>Uchi Browser</h1>
-      <p>Твой интернет — твои правила!</p>
-      <form id="uchiSearch" style="width:min(500px,100%);display:flex;gap:8px">
-        <input id="uchiSearchInput" placeholder="Поиск в Google..."
-          style="flex:1;min-width:0;padding:13px;border-radius:12px;border:0">
-        <button style="padding:12px;border:0;border-radius:12px">🔎</button>
-      </form>
-    `;
-
-    frame.style.display = "none";
-    frame.after(home);
-
-    home.querySelector("#uchiSearch").addEventListener("submit", event => {
-      event.preventDefault();
-      const query = home.querySelector("#uchiSearchInput").value.trim();
-      if (query) {
-        window.open(
-          "https://www.google.com/search?q=" + encodeURIComponent(query),
-          "_blank",
-          "noopener,noreferrer"
-        );
-      }
-    });
+    showHome();
   });
+
+  function UchiBrowserEscape(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+  }
 })();
