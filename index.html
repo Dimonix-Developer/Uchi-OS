@@ -220,6 +220,7 @@ body{
   border:1px solid #ffffff25;
   backdrop-filter:blur(30px);
   box-shadow:0 15px 60px #0008;
+  z-index:100;
 }
 
 #startMenu h2{margin-top:0}
@@ -242,6 +243,34 @@ body{
 
 .start-app:hover{background:#ffffff25}
 .start-app div{font-size:27px;margin-bottom:8px}
+
+/* ПИТАНИЕ И БЛОКИРОВКА В ПУСКЕ */
+.start-system-actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:20px;
+  padding-top:15px;
+  border-top:1px solid #ffffff25;
+}
+
+.start-system-actions button{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  padding:13px 8px;
+  border:0;
+  border-radius:13px;
+  color:white;
+  background:#ffffff12;
+  cursor:pointer;
+  font-size:13px;
+}
+
+.start-system-actions button:hover{
+  background:#ffffff25;
+}
 
 /* ОКНА */
 .window{
@@ -387,9 +416,7 @@ body{
   font-size:20px;
 }
 
-.lock-screen h2{
-  margin-top:25px;
-}
+.lock-screen h2{margin-top:25px}
 
 .lock-screen button,
 .shutdown-screen button{
@@ -409,13 +436,8 @@ body{
   filter:brightness(1.12);
 }
 
-.shutdown-screen h1{
-  font-size:36px;
-}
-
-.shutdown-screen p{
-  color:#aaa6b2;
-}
+.shutdown-screen h1{font-size:36px}
+.shutdown-screen p{color:#aaa6b2}
 
 @media(max-width:700px){
   .clock{
@@ -491,6 +513,7 @@ body{
     </div>
   </div>
 
+  <!-- МЕНЮ ПУСК -->
   <div id="startMenu">
     <h2>Привет! 👋</h2>
     <p style="color:var(--muted)">Приложения Uchi OS</p>
@@ -506,6 +529,19 @@ body{
 
       <button class="start-app" onclick="openApp('about')">
         <div>💻</div>О системе
+      </button>
+    </div>
+
+    <!-- КНОПКИ СИСТЕМЫ -->
+    <div class="start-system-actions">
+      <button onclick="lockSystem()">
+        <span>🔒</span>
+        Заблокировать
+      </button>
+
+      <button onclick="shutdownSystem()">
+        <span>⏻</span>
+        Выключить
       </button>
     </div>
   </div>
@@ -554,6 +590,7 @@ body{
     </div>
   </div>
 
+  <!-- ПРИЛОЖЕНИЯ -->
   <div class="window" id="files">
     <div class="window-head">
       📁 Файловый менеджер
@@ -602,11 +639,13 @@ body{
     </div>
   </div>
 
+  <!-- ЧАСЫ -->
   <div class="clock">
     <div id="time">00:00</div>
     <div id="date">01.12.2026</div>
   </div>
 
+  <!-- ПАНЕЛЬ ЗАДАЧ -->
   <div class="taskbar">
     <button class="task start" onclick="toggleStart()">⊞</button>
     <button class="task" onclick="openApp('files')">📁</button>
@@ -615,12 +654,6 @@ body{
     <button class="task"
       onclick="toggleNotificationCenter()"
       title="Уведомления">🔔</button>
-    <button class="task"
-      onclick="lockSystem()"
-      title="Заблокировать">🔒</button>
-    <button class="task"
-      onclick="shutdownSystem()"
-      title="Выключить">⏻</button>
   </div>
 
 </div>
@@ -675,6 +708,8 @@ function toggleStart(){
 
   menu.style.display=
     menu.style.display==='block'?'none':'block';
+
+  document.getElementById("notificationCenter").style.display="none";
 }
 
 /* ПРИЛОЖЕНИЯ */
@@ -714,7 +749,7 @@ function clearNotifications(){
     '<div class="notification-card"><small>Новых уведомлений нет</small></div>';
 }
 
-/* БЛОКИРОВКА И ВЫКЛЮЧЕНИЕ */
+/* БЛОКИРОВКА */
 function lockSystem(){
   closeApps();
 
@@ -746,6 +781,7 @@ function updateLockClock(){
     });
 }
 
+/* ВЫКЛЮЧЕНИЕ */
 function shutdownSystem(){
   closeApps();
 
@@ -758,6 +794,7 @@ function restartSystem(){
   location.reload();
 }
 
+/* ОБНОВЛЕНИЕ ЧАСОВ НА ЭКРАНЕ БЛОКИРОВКИ */
 setInterval(()=>{
   if(document.getElementById("lockScreen")){
     updateLockClock();
