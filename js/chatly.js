@@ -8,7 +8,7 @@ const UchiChatly = {
       "chatly",
       "Chatly",
       "💬",
-      "1100px"
+      "1400px"
     );
 
     if (!win) return;
