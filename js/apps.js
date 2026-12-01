@@ -463,6 +463,18 @@ console.log("Uchi OS 0.5 loaded!");
     const frame = win.querySelector("#browserFrame");
     const address = win.querySelector("#browserAddress");
     const notice = win.querySelector("#browserNotice");
+    
+const externalButton = document.createElement("button");
+externalButton.textContent = "↗ Открыть в браузере";
+externalButton.style.margin = "6px";
+externalButton.onclick = () => {
+  const url = address.value.trim();
+  if (url) {
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+};
+
+notice.after(externalButton);
 
     let history = [];
     let historyIndex = -1;
