@@ -89,6 +89,49 @@ const UchiWindow = {
     element.style.top = Math.round(y) + "px";
   },
 
+  layoutDesktopIcons() {
+    const container = document.querySelector(".icons");
+    if (!container) return false;
+    const area = container.getBoundingClientRect();
+    if (area.width < 100 || area.height < 100) return false;
+
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem("uchi-desktop-icon-positions") || "{}"); } catch (_) {}
+    const used = [];
+    const items = [...container.querySelectorAll(".app-icon")];
+
+    items.forEach(element => {
+      const id = element.dataset.app;
+      const pos = saved[id];
+      const width = element.offsetWidth || 86;
+      const height = element.offsetHeight || 82;
+      const maxX = Math.max(0, area.width - width);
+      const maxY = Math.max(0, area.height - height);
+      const valid = pos && Number.isFinite(pos.x) && Number.isFinite(pos.y);
+      const x = valid ? Math.max(0, Math.min(pos.x, maxX)) : 0;
+      const y = valid ? Math.max(0, Math.min(pos.y, maxY)) : 0;
+      const overlaps = used.some(p => Math.abs(p.x - x) < width - 8 && Math.abs(p.y - y) < height - 8);
+
+      if (!valid || overlaps) delete saved[id];
+      if (saved[id]) {
+        element.style.left = x + "px";
+        element.style.top = y + "px";
+      } else {
+        this.placeDesktopIcon(element, container);
+      }
+      const finalX = parseFloat(element.style.left) || 0;
+      const finalY = parseFloat(element.style.top) || 0;
+      used.push({ x: finalX, y: finalY });
+      if (element.dataset.dragReady !== "true") {
+        this.enableDesktopIconDragging(element, container);
+        element.dataset.dragReady = "true";
+      }
+    });
+
+    try { localStorage.setItem("uchi-desktop-icon-positions", JSON.stringify(saved)); } catch (_) {}
+    return true;
+  },
+
   enableDesktopIconDragging(element, container) {
     let startX = 0, startY = 0, originX = 0, originY = 0, moved = false;
     element.addEventListener("pointerdown", event => {
