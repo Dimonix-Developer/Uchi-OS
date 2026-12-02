@@ -1,3 +1,4 @@
+
 /* Uchi OS 1.5 — Shell themes */
 
 /* WINDOWS 11 */
@@ -18,29 +19,168 @@ body[data-shell="windows"] #startMenu {
 
 /* CHROMEOS */
 body[data-shell="chromeos"] {
-  --primary: #8ab4f8;
-}
-
-body[data-shell="chromeos"] .taskbar {
-  left: 50%;
-  bottom: 8px;
-  width: min(96%, 850px);
-  height: 62px;
-  border-radius: 18px;
-  background: rgba(32, 39, 52, .94);
-}
-
-body[data-shell="chromeos"] #startMenu {
-  left: 50%;
-  bottom: 82px;
-  width: min(92%, 520px);
-  border-radius: 24px;
+  --primary: #1a73e8;
+  --text: #202124;
+  --muted: #5f6368;
+  --border: rgba(60,64,67,.16);
+  color-scheme: light;
+  background: #e8f0fe;
 }
 
 body[data-shell="chromeos"] .desktop {
   background:
-    radial-gradient(ellipse at 70% 20%, #527eae, transparent 48%),
-    linear-gradient(135deg, #263d5b, #101c30);
+    radial-gradient(ellipse at 75% 15%, #d7e8ff, transparent 45%),
+    radial-gradient(ellipse at 15% 80%, #a9c7f5, transparent 48%),
+    linear-gradient(135deg, #dceaff, #9bbce9) !important;
+}
+
+/* Логотип */
+body[data-shell="chromeos"] .logo {
+  color: #174ea6;
+  text-shadow: none;
+}
+
+/* Полка приложений */
+body[data-shell="chromeos"] .taskbar {
+  left: 50%;
+  bottom: 12px;
+  width: min(96%, 850px);
+  height: 66px;
+  gap: 8px;
+  border: 1px solid rgba(255,255,255,.7);
+  border-radius: 20px;
+  background: rgba(245,248,255,.88);
+  backdrop-filter: blur(25px);
+  box-shadow: 0 5px 25px #31527a30;
+}
+
+body[data-shell="chromeos"] .task {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  color: #3c4043;
+  font-size: 24px;
+}
+
+body[data-shell="chromeos"] .task:hover {
+  background: #dce7f7;
+}
+
+body[data-shell="chromeos"] .task.start {
+  background: #d2e3fc;
+  color: #174ea6;
+  box-shadow: none;
+  border-radius: 50%;
+}
+
+/* Часы и дата */
+body[data-shell="chromeos"] .clock {
+  top: 20px;
+  right: 22px;
+  bottom: auto;
+  padding: 10px 15px;
+  border: 1px solid #ffffffa8;
+  border-radius: 16px;
+  background: #f8faffd9;
+  color: #202124;
+  box-shadow: 0 3px 15px #31527a20;
+}
+
+/* Лаунчер приложений */
+body[data-shell="chromeos"] #startMenu {
+  left: 50%;
+  bottom: 92px;
+  width: min(92%, 540px);
+  padding: 28px;
+  border: 1px solid #ffffff;
+  border-radius: 26px;
+  background: rgba(248,250,255,.97);
+  color: #202124;
+  box-shadow: 0 15px 50px #29466b35;
+}
+
+body[data-shell="chromeos"] #startMenu h2 {
+  color: #202124;
+}
+
+body[data-shell="chromeos"] #startMenu p {
+  color: #5f6368 !important;
+}
+
+body[data-shell="chromeos"] .start-app {
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background: #edf2fa;
+  color: #202124;
+}
+
+body[data-shell="chromeos"] .start-app:hover {
+  background: #dce8f8;
+  border-color: #b7cbea;
+}
+
+/* Кнопки питания */
+body[data-shell="chromeos"] .start-system-actions {
+  border-color: #dadce0;
+}
+
+body[data-shell="chromeos"] .start-system-actions button {
+  background: #e8eef8;
+  color: #202124;
+}
+
+/* Окна приложений */
+body[data-shell="chromeos"] .window {
+  border: 1px solid #dadce0;
+  border-radius: 18px;
+  background: #f8faff;
+  color: #202124;
+  box-shadow: 0 15px 45px #29466b30;
+}
+
+body[data-shell="chromeos"] .window-head {
+  background: #edf2fa;
+  color: #202124;
+  border-bottom: 1px solid #dadce0;
+}
+
+body[data-shell="chromeos"] .window-content {
+  color: #202124;
+}
+
+body[data-shell="chromeos"] .window-content p {
+  color: #3c4043;
+}
+
+body[data-shell="chromeos"] .window-content button {
+  background: #dce8f8;
+  color: #174ea6;
+}
+
+/* Центр уведомлений и быстрые настройки */
+body[data-shell="chromeos"] .notification-center {
+  border: 1px solid #dadce0;
+  border-radius: 22px;
+  background: #f8faff;
+  color: #202124;
+  box-shadow: 0 15px 45px #29466b30;
+}
+
+body[data-shell="chromeos"] .quick-setting {
+  background: #e8eef8;
+  color: #202124;
+  border-color: #dadce0;
+}
+
+body[data-shell="chromeos"] .quick-setting.active {
+  background: #d2e3fc;
+  color: #174ea6;
+}
+
+body[data-shell="chromeos"] .notification-card {
+  background: #edf2fa;
+  color: #202124;
+  border-color: #dadce0;
 }
 
 /* MACOS */
