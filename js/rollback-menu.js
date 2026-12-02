@@ -82,11 +82,18 @@
         element.dataset.rollbackTapReady = "1";
         element.classList.add("uchi-hidden-version-trigger");
         element.title = "Нажми 5 раз, чтобы открыть выбор версии";
-        element.addEventListener("click", handleVersionTap);
       }
     });
   }
 
+  document.addEventListener("click", event => {
+    const trigger = event.target.closest && event.target.closest("#systemVersion, #aboutSystemVersion");
+    if (trigger) handleVersionTap(event);
+  });
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", attachTriggers, { once: true });
   else attachTriggers();
+
+  const observer = new MutationObserver(attachTriggers);
+  observer.observe(document.body, { childList: true, subtree: true });
 })();
