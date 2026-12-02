@@ -1,0 +1,281 @@
+
+/* Uchi OS 1.5 — Shell themes */
+
+/* WINDOWS 11 */
+body[data-shell="windows"] {
+  --primary: #8ab4ff;
+}
+
+body[data-shell="windows"] .taskbar {
+  left: 50%;
+  border-radius: 18px;
+  background: rgba(25, 35, 55, .88);
+}
+
+body[data-shell="windows"] #startMenu {
+  left: 50%;
+  border-radius: 22px;
+}
+
+/* CHROMEOS */
+body[data-shell="chromeos"] {
+  --primary: #1a73e8;
+  --text: #202124;
+  --muted: #5f6368;
+  --border: rgba(60,64,67,.16);
+  color-scheme: light;
+  background: #e8f0fe;
+}
+
+body[data-shell="chromeos"] .desktop {
+  background:
+    radial-gradient(ellipse at 75% 15%, #d7e8ff, transparent 45%),
+    radial-gradient(ellipse at 15% 80%, #a9c7f5, transparent 48%),
+    linear-gradient(135deg, #dceaff, #9bbce9) !important;
+}
+
+/* Логотип */
+body[data-shell="chromeos"] .logo {
+  color: #174ea6;
+  text-shadow: none;
+}
+
+/* Полка приложений */
+body[data-shell="chromeos"] .taskbar {
+  left: 50%;
+  bottom: 12px;
+  width: min(96%, 850px);
+  height: 66px;
+  gap: 8px;
+  border: 1px solid rgba(255,255,255,.7);
+  border-radius: 20px;
+  background: rgba(245,248,255,.88);
+  backdrop-filter: blur(25px);
+  box-shadow: 0 5px 25px #31527a30;
+}
+
+body[data-shell="chromeos"] .task {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  color: #3c4043;
+  font-size: 24px;
+}
+
+body[data-shell="chromeos"] .task:hover {
+  background: #dce7f7;
+}
+
+body[data-shell="chromeos"] .task.start {
+  background: #d2e3fc;
+  color: #174ea6;
+  box-shadow: none;
+  border-radius: 50%;
+}
+
+/* Часы и дата */
+body[data-shell="chromeos"] .clock {
+  top: 20px;
+  right: 22px;
+  bottom: auto;
+  padding: 10px 15px;
+  border: 1px solid #ffffffa8;
+  border-radius: 16px;
+  background: #f8faffd9;
+  color: #202124;
+  box-shadow: 0 3px 15px #31527a20;
+}
+
+/* Лаунчер приложений */
+body[data-shell="chromeos"] #startMenu {
+  left: 50%;
+  bottom: 92px;
+  width: min(92%, 540px);
+  padding: 28px;
+  border: 1px solid #ffffff;
+  border-radius: 26px;
+  background: rgba(248,250,255,.97);
+  color: #202124;
+  box-shadow: 0 15px 50px #29466b35;
+}
+
+body[data-shell="chromeos"] #startMenu h2 {
+  color: #202124;
+}
+
+body[data-shell="chromeos"] #startMenu p {
+  color: #5f6368 !important;
+}
+
+body[data-shell="chromeos"] .start-app {
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background: #edf2fa;
+  color: #202124;
+}
+
+body[data-shell="chromeos"] .start-app:hover {
+  background: #dce8f8;
+  border-color: #b7cbea;
+}
+
+/* Кнопки питания */
+body[data-shell="chromeos"] .start-system-actions {
+  border-color: #dadce0;
+}
+
+body[data-shell="chromeos"] .start-system-actions button {
+  background: #e8eef8;
+  color: #202124;
+}
+
+/* Окна приложений */
+body[data-shell="chromeos"] .window {
+  border: 1px solid #dadce0;
+  border-radius: 18px;
+  background: #f8faff;
+  color: #202124;
+  box-shadow: 0 15px 45px #29466b30;
+}
+
+body[data-shell="chromeos"] .window-head {
+  background: #edf2fa;
+  color: #202124;
+  border-bottom: 1px solid #dadce0;
+}
+
+body[data-shell="chromeos"] .window-content {
+  color: #202124;
+}
+
+body[data-shell="chromeos"] .window-content p {
+  color: #3c4043;
+}
+
+body[data-shell="chromeos"] .window-content button {
+  background: #dce8f8;
+  color: #174ea6;
+}
+
+/* Центр уведомлений и быстрые настройки */
+body[data-shell="chromeos"] .notification-center {
+  border: 1px solid #dadce0;
+  border-radius: 22px;
+  background: #f8faff;
+  color: #202124;
+  box-shadow: 0 15px 45px #29466b30;
+}
+
+body[data-shell="chromeos"] .quick-setting {
+  background: #e8eef8;
+  color: #202124;
+  border-color: #dadce0;
+}
+
+body[data-shell="chromeos"] .quick-setting.active {
+  background: #d2e3fc;
+  color: #174ea6;
+}
+
+body[data-shell="chromeos"] .notification-card {
+  background: #edf2fa;
+  color: #202124;
+  border-color: #dadce0;
+}
+
+/* MACOS */
+body[data-shell="macos"] {
+  --primary: #8ebcff;
+}
+
+body[data-shell="macos"] .taskbar {
+  left: 50%;
+  bottom: 12px;
+  width: min(94%, 720px);
+  height: 72px;
+  border-radius: 22px;
+  background: rgba(35, 38, 48, .72);
+  backdrop-filter: blur(35px);
+}
+
+body[data-shell="macos"] .task {
+  border-radius: 17px;
+}
+
+body[data-shell="macos"] #startMenu {
+  left: auto;
+  right: 18px;
+  bottom: 100px;
+  transform: none;
+  border-radius: 20px;
+}
+
+/* Общие переходы */
+body[data-shell] .taskbar,
+body[data-shell] #startMenu,
+body[data-shell] .window {
+  transition: background .25s ease, border-radius .25s ease;
+}
+ 
+/* Uchi OS 1.5 — ChromeOS shelf layout */
+body[data-shell="chromeos"] .taskbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+}
+
+body[data-shell="chromeos"] .shelf-left,
+body[data-shell="chromeos"] .shelf-center,
+body[data-shell="chromeos"] .shelf-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+body[data-shell="chromeos"] .shelf-left,
+body[data-shell="chromeos"] .shelf-right {
+  flex: 0 0 auto;
+}
+
+body[data-shell="chromeos"] .shelf-center {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+body[data-shell="chromeos"] .shelf-right .clock {
+  position: static;
+  padding: 7px 10px;
+  margin: 0;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+body[data-shell="chromeos"] .shelf-right .task {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 700px) {
+  body[data-shell="chromeos"] .taskbar {
+    width: calc(100% - 12px);
+    gap: 3px;
+    padding: 5px;
+  }
+
+  body[data-shell="chromeos"] .shelf-left,
+  body[data-shell="chromeos"] .shelf-center,
+  body[data-shell="chromeos"] .shelf-right {
+    gap: 3px;
+  }
+
+  body[data-shell="chromeos"] .shelf-right .clock {
+    padding: 5px 6px;
+    font-size: 10px;
+  }
+
+  body[data-shell="chromeos"] .task {
+    width: 38px;
+    height: 42px;
+  }
+}
