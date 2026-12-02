@@ -1,8 +1,9 @@
-/* Uchi OS 1.5.4 — Update Center
+/* Uchi OS 1.5.5 Beta — Update Center
    Two-stage swipe control restored: check, then confirm installation.
 */
 const UchiUpdateCenter = {
   currentVersion: UchiOS.version,
+  currentVersionLabel: UchiOS.versionLabel,
   manifestUrl: "./version.json",
   init() {
     if (typeof UchiSettings === "undefined" || typeof UchiSettings.init !== "function") return;
@@ -15,8 +16,9 @@ const UchiUpdateCenter = {
     content.insertAdjacentHTML("beforeend", `
       <hr>
       <section id="uchiUpdateCard" class="uchi-update-card">
-        <div class="uchi-update-heading"><span class="uchi-update-icon">⬆️</span><div><h3>Центр обновлений</h3><small>Uchi OS • Системные обновления</small></div></div>
-        <p>Установленная версия: <strong id="uchiInstalledVersion">${this.currentVersion}</strong></p>
+        <div class="uchi-update-heading"><span class="uchi-update-icon">⬆️</span><div><h3>Центр обновлений</h3><small>Uchi OS • Системные обновления</small><span class="uchi-beta-badge">BETA</span></div></div>
+        <p>Установленная версия: <strong id="uchiInstalledVersion">${this.currentVersionLabel}</strong></p>
+        <div class="uchi-beta-warning" role="note">⚠️ <strong>Бета-версия.</strong> Возможны задержки, подтормаживания и ошибки. Некоторые функции могут работать нестабильно.</div>
         <p id="uchiUpdateStatus" role="status" aria-live="polite">Проведи ползунок, чтобы проверить обновления.</p>
         <div id="uchiUpdateNotes"></div>
         <div class="uchi-slider-block" id="uchiCheckBlock">
@@ -54,6 +56,8 @@ const UchiUpdateCenter = {
       .uchi-update-card{padding:18px;border:1px solid var(--border,#ffffff22);border-radius:18px;background:var(--surface,#202127)}
       .uchi-update-heading{display:flex;align-items:center;gap:12px}.uchi-update-heading h3{margin:0 0 4px}
       .uchi-update-heading small,.uchi-update-footnote{color:var(--muted,#aaa6b2)}.uchi-update-icon{font-size:30px}
+      .uchi-beta-badge{display:inline-flex;margin-left:auto;padding:5px 9px;border-radius:999px;background:#d0bcff22;border:1px solid #d0bcff66;color:#d0bcff;font-size:11px;font-weight:800;letter-spacing:.7px;align-self:center}
+      .uchi-beta-warning{margin:14px 0;padding:12px 14px;border:1px solid #e8b65b66;border-radius:14px;background:#e8b65b12;color:#f2d69d;font-size:13px;line-height:1.5}
       .uchi-update-footnote{display:block;line-height:1.5;margin-top:12px}#uchiUpdateStatus{line-height:1.5}
       .uchi-slider-block{margin:18px 0;padding:14px;border-radius:15px;background:#ffffff0b}
       .uchi-slider-block[hidden]{display:none}.uchi-slider-labels{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px;color:var(--muted,#aaa6b2);font-size:13px}
@@ -89,17 +93,17 @@ const UchiUpdateCenter = {
     first.disabled = true;
     try {
       const data = await this.getManifest();
-      document.getElementById("uchiInstalledVersion").textContent = this.currentVersion;
+      document.getElementById("uchiInstalledVersion").textContent = this.currentVersionLabel;
       const comparison = this.compare(data.version, this.currentVersion);
       if (comparison > 0) {
-        status.textContent = "✨ Доступно обновление Uchi OS " + data.version;
+        status.textContent = "✨ Доступно обновление " + (data.release || ("Uchi OS " + data.version));
         notes.textContent = data.notes || data.release || "Доступна новая версия.";
         document.getElementById("uchiConfirmBlock").hidden = false;
       } else if (comparison === 0) {
-        status.textContent = "✅ Установлена последняя опубликованная версия.";
+        status.textContent = "✅ Установлена последняя опубликованная версия Beta.";
         notes.textContent = data.notes || "";
       } else {
-        status.textContent = "⚠️ Опубликованная версия " + data.version + " старее этой сборки (" + this.currentVersion + ").";
+        status.textContent = "⚠️ Опубликованная версия " + data.version + " старее этой сборки (" + this.currentVersionLabel + ").";
       }
     } catch (error) {
       status.textContent = "Не удалось проверить обновления. Проверь подключение и повтори попытку.";
@@ -121,7 +125,7 @@ const UchiUpdateCenter = {
     try {
       const data=await this.getManifest();
       if(this.compare(data.version,this.currentVersion)<=0) throw new Error("Нового обновления пока нет.");
-      status.textContent="Обновление подтверждено. Запускаем Uchi OS "+data.version+"...";
+      status.textContent="Обновление подтверждено. Запускаем "+(data.release || ("Uchi OS "+data.version))+"...";
       const target=new URL(window.location.href);
       target.searchParams.set("uchi-refresh",String(Date.now()));
       target.searchParams.set("v",data.version);
