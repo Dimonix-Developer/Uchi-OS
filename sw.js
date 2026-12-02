@@ -2,7 +2,7 @@
    Always prefer the latest GitHub Pages files while online.
    Keep a cache only as an offline fallback.
 */
-const UCHI_CACHE = "uchi-os-shell-v2.0.1-beta-fix2";
+const UCHI_CACHE = "uchi-os-shell-v2.0.1-beta-fix3";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
