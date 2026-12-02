@@ -1,4 +1,4 @@
-/* Uchi OS — Chatly App */
+/* Uchi OS 1.5.3 — Chatly App */
 
 const UchiChatly = {
   url: "https://dimonix-developer.github.io/Chatly---call-your-friends-and-chat/",
