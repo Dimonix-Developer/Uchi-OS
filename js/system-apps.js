@@ -120,7 +120,7 @@ const UchiSystemApps = {
   },
   renderTasks(){
     const rows=document.getElementById("taskRows"),summary=document.getElementById("taskSummary");if(!rows)return;
-    const open=[...document.querySelectorAll(".window")].filter(w=>w.style.display!=="none");
+    const open=[...document.querySelectorAll(".window")].filter(w=>getComputedStyle(w).display!=="none");
     summary.textContent="Открыто окон: "+open.length;
     rows.innerHTML=open.length?open.map(win=>{const title=win.querySelector(".window-head")?.childNodes[0]?.textContent?.trim()||win.id;return `<div class="uchi-task-row"><span>${this.escape(title)}</span><div><button data-focus="${this.escape(win.id)}">Перейти</button> <button data-close="${this.escape(win.id)}">Закрыть</button></div></div>`;}).join(""):"<p>Нет открытых окон.</p>";
     rows.querySelectorAll("[data-focus]").forEach(b=>b.onclick=()=>UchiDesktop.openWindow(b.dataset.focus));
