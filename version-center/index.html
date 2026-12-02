@@ -1,235 +1,69 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101522">
-  <title>Uchi OS Versions</title>
-
+  <title>Uchi OS — Центр версий</title>
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: Arial, sans-serif;
-      color: #fff;
-      background:
-        radial-gradient(circle at 15% 10%, #273b70 0, transparent 35%),
-        radial-gradient(circle at 90% 80%, #30265c 0, transparent 35%),
-        #101522;
-    }
-
-    header {
-      padding: 22px 7%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #ffffff18;
-      background: #10152299;
-      backdrop-filter: blur(15px);
-    }
-
-    .logo {
-      font-size: 23px;
-      font-weight: bold;
-    }
-
-    .logo span {
-      color: #91a3ff;
-    }
-
-    header a {
-      color: #c5ceff;
-      text-decoration: none;
-    }
-
-    main {
-      width: min(950px, 90%);
-      margin: 65px auto;
-    }
-
-    .hero {
-      text-align: center;
-      margin-bottom: 45px;
-    }
-
-    .hero .tag {
-      display: inline-block;
-      padding: 8px 14px;
-      border-radius: 30px;
-      background: #7588ff25;
-      color: #aab8ff;
-      font-size: 13px;
-    }
-
-    h1 {
-      font-size: clamp(32px, 7vw, 55px);
-      margin: 20px 0 12px;
-    }
-
-    .hero p {
-      color: #aeb8d0;
-      line-height: 1.6;
-    }
-
-    .section-title {
-      margin: 35px 0 18px;
-      font-size: 21px;
-    }
-
-    .version-card {
-      padding: 25px;
-      border: 1px solid #ffffff20;
-      border-radius: 22px;
-      background: #1a2233dd;
-      box-shadow: 0 15px 50px #0003;
-    }
-
-    .version-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .version-number {
-      font-size: 27px;
-      font-weight: bold;
-    }
-
-    .status {
-      padding: 7px 12px;
-      border-radius: 30px;
-      background: #315c493d;
-      color: #8ee4b5;
-      font-size: 12px;
-    }
-
-    .description {
-      color: #b6bfd3;
-      line-height: 1.6;
-      margin: 17px 0;
-    }
-
-    .details {
-      display: flex;
-      gap: 20px;
-      flex-wrap: wrap;
-      color: #8996b3;
-      font-size: 13px;
-      margin-bottom: 22px;
-    }
-
-    button {
-      border: 0;
-      border-radius: 13px;
-      padding: 13px 20px;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-      color: white;
-      background: #7588ff;
-    }
-
-    button:active {
-      transform: scale(.97);
-    }
-
-    .notice {
-      margin-top: 25px;
-      padding: 18px;
-      border-radius: 16px;
-      background: #7588ff12;
-      border: 1px solid #7588ff35;
-      color: #b9c5ff;
-      line-height: 1.6;
-      font-size: 14px;
-    }
-
-    footer {
-      text-align: center;
-      color: #77829b;
-      padding: 30px 15px;
-      font-size: 13px;
-    }
-
-    @media (max-width: 600px) {
-      main {
-        margin-top: 40px;
-      }
-
-      header {
-        padding: 18px 5%;
-      }
-
-      .version-card {
-        padding: 20px;
-      }
-    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;font-family:Arial,sans-serif;color:#fff;background:radial-gradient(circle at 15% 10%,#273b70 0,transparent 35%),radial-gradient(circle at 90% 80%,#30265c 0,transparent 35%),#101522}
+    header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;gap:15px;border-bottom:1px solid #ffffff18;background:#10152299;backdrop-filter:blur(15px)}
+    .logo{font-size:23px;font-weight:bold}.logo span{color:#91a3ff}header a{color:#c5ceff;text-decoration:none}
+    main{width:min(950px,90%);margin:55px auto}
+    .hero{text-align:center;margin-bottom:38px}.tag{display:inline-block;padding:8px 14px;border-radius:30px;background:#7588ff25;color:#aab8ff;font-size:13px}
+    h1{font-size:clamp(32px,7vw,55px);margin:20px 0 12px}.hero p,.description{color:#aeb8d0;line-height:1.6}
+    .section-title{margin:35px 0 18px;font-size:21px}
+    .version-list{display:grid;gap:16px}
+    .version-card{padding:24px;border:1px solid #ffffff20;border-radius:22px;background:#1a2233dd;box-shadow:0 15px 50px #0003}
+    .version-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .version-number{font-size:25px;font-weight:bold}
+    .status{padding:7px 12px;border-radius:30px;background:#315c493d;color:#8ee4b5;font-size:12px}
+    .status.beta{background:#a67a282c;color:#f2d69d}
+    .description{margin:15px 0 20px}
+    .details{display:flex;gap:18px;flex-wrap:wrap;color:#8996b3;font-size:13px;margin-bottom:20px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    .button{display:inline-block;border:0;border-radius:13px;padding:13px 20px;font-size:15px;font-weight:bold;text-decoration:none;color:white;background:#7588ff}
+    .button.secondary{background:#ffffff18;border:1px solid #ffffff25}
+    .notice{margin-top:24px;padding:17px;border-radius:16px;background:#7588ff12;border:1px solid #7588ff35;color:#b9c5ff;line-height:1.6;font-size:14px}
+    footer{text-align:center;color:#77829b;padding:30px 15px;font-size:13px}
+    @media(max-width:600px){main{margin-top:38px}header{padding:18px 5%}.version-card{padding:19px}}
   </style>
 </head>
-
 <body>
   <header>
     <div class="logo">Uchi OS <span>Versions</span></div>
     <a href="../">← Вернуться в Uchi OS</a>
   </header>
-
   <main>
     <section class="hero">
       <span class="tag">ОФИЦИАЛЬНЫЙ ЦЕНТР ВЕРСИЙ</span>
       <h1>Твоя система.<br>Твоя версия.</h1>
-      <p>
-        Здесь можно будет выбирать, изучать и устанавливать
-        разные версии Uchi OS.
-      </p>
+      <p>Открывай актуальную сборку или возвращайся к предыдущим выпускам Uchi OS. Версии работают отдельно друг от друга.</p>
     </section>
-
     <h2 class="section-title">Доступные версии</h2>
-
-    <article class="version-card">
-      <div class="version-top">
-        <div class="version-number">Uchi OS 0.9.0</div>
-        <span class="status">Текущая версия</span>
-      </div>
-
-      <p class="description">
-        Полное обновление интерфейса Uchi OS.
-        Обновлённый рабочий стол, настройки,
-        приложения и центр обновлений.
-      </p>
-
-      <div class="details">
-        <span>Релиз: Update Center</span>
-        <span>Версия: 0.9.0</span>
-      </div>
-
-      <button onclick="openCurrentVersion()">
-        Открыть эту версию
-      </button>
-    </article>
-
-    <div class="notice">
-      <strong>Важно</strong><br>
-      Архив предыдущих версий пока готовится.
-      Когда мы добавим отдельные копии выпусков,
-      здесь появится возможность переключаться между ними.
+    <div class="version-list">
+      <article class="version-card">
+        <div class="version-top">
+          <div class="version-number">Uchi OS 1.5.5 Beta</div>
+          <span class="status beta">Текущая · Beta</span>
+        </div>
+        <p class="description">Новый обновлённый интерфейс со скруглёнными иконками, обновлённой панелью задач, меню «Пуск» и центром уведомлений. Это бета-версия: возможны подтормаживания и ошибки.</p>
+        <div class="details"><span>Канал: Beta</span><span>Версия: 1.5.5</span></div>
+        <div class="actions"><a class="button" href="../">Открыть Uchi OS 1.5.5 Beta</a></div>
+      </article>
+      <article class="version-card">
+        <div class="version-top">
+          <div class="version-number">Uchi OS 1.5.4</div>
+          <span class="status">Архив · Stable</span>
+        </div>
+        <p class="description">Предыдущий классический интерфейс Uchi OS — без нового обновлённого оформления. Эта версия сохранена отдельно и не изменяет установленную сборку 1.5.5 Beta.</p>
+        <div class="details"><span>Канал: Stable</span><span>Версия: 1.5.4</span><span>Классический интерфейс</span></div>
+        <div class="actions"><a class="button secondary" href="../versions/1.5.4/">Открыть Uchi OS 1.5.4</a></div>
+      </article>
     </div>
+    <div class="notice"><strong>Важно</strong><br>Открытие архивной версии запускает отдельную копию в новой странице. Текущая Uchi OS 1.5.5 Beta остаётся без отката и изменений.</div>
   </main>
-
-  <footer>
-    Uchi OS Versions · Проект Uchi OS · 2026
-  </footer>
-
-  <script>
-    function openCurrentVersion() {
-      window.location.href = "../";
-    }
-  </script>
+  <footer>Uchi OS Versions · Проект Uchi OS · 2026</footer>
 </body>
 </html>
