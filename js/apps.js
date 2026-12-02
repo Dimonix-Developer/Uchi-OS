@@ -61,7 +61,7 @@ const UchiWindow = {
     });
 
     container.appendChild(element);
-    this.placeDesktopIcon(element, container);
+    container.querySelectorAll(".app-icon").forEach(item => this.placeDesktopIcon(item, container));
     this.enableDesktopIconDragging(element, container);
   },
 
