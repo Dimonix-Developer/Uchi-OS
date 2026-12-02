@@ -58,8 +58,12 @@ const UchiShellManager = {
       zone.remove();
     });
 
+    // Keep the dynamic window-tab strip when restoring the original taskbar.
+    const windowTabs = taskbar.querySelector("#uchiWindowTabs");
+
     // Restore the exact original taskbar children and their order.
     taskbar.replaceChildren(...this.originalLayout.taskbar);
+    if (windowTabs) taskbar.appendChild(windowTabs);
 
     // Restore the clock to its exact original DOM position.
     if (this.clockPlaceholder?.parentNode) {
