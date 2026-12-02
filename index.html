@@ -8,16 +8,16 @@
 
 <link rel="stylesheet" href="./css/system.css?v=2.0.1">
 
-<script src="./js/system.js?v=2.0.1-beta-fix5" defer></script>
-<script src="./js/startup-update.js?v=2.0.1-beta-fix5" defer></script>
-<script src="./js/rollback-menu.js?v=2.0.1-beta-fix5" defer></script>
-<script src="./js/desktop.js?v=2.0.1-beta-fix5" defer></script>
-<script src="./js/apps.js?v=2.0.1-beta-fix5" defer></script>
-<script src="./js/system-apps.js?v=2.0.1-beta-fix5" defer></script>
-<script src="./js/update-center.js?v=2.0.1-beta-fix5" defer></script>
-<script src="./js/shell-manager.js?v=2.0.1-beta-fix5" defer></script>
-<script src="./js/minecraft.js?v=2.0.1-beta-fix5" defer></script>
-<script src="./js/chatly.js?v=2.0.1-beta-fix5" defer></script>
+<script src="./js/system.js?v=2.0.1-beta-fix6" defer></script>
+<script src="./js/startup-update.js?v=2.0.1-beta-fix6" defer></script>
+<script src="./js/rollback-menu.js?v=2.0.1-beta-fix6" defer></script>
+<script src="./js/desktop.js?v=2.0.1-beta-fix6" defer></script>
+<script src="./js/apps.js?v=2.0.1-beta-fix6" defer></script>
+<script src="./js/system-apps.js?v=2.0.1-beta-fix6" defer></script>
+<script src="./js/update-center.js?v=2.0.1-beta-fix6" defer></script>
+<script src="./js/shell-manager.js?v=2.0.1-beta-fix6" defer></script>
+<script src="./js/minecraft.js?v=2.0.1-beta-fix6" defer></script>
+<script src="./js/chatly.js?v=2.0.1-beta-fix6" defer></script>
 
 <style>
 :root{
@@ -149,34 +149,43 @@ body{
 
 .icons{
   position:absolute;
-  top:90px;
-  bottom:90px;
+  top:78px;
+  right:20px;
+  bottom:96px;
   left:20px;
-  max-height:calc(100vh - 190px);
-  display:grid;
-  grid-template-columns:repeat(2,minmax(72px,80px));
-  grid-auto-rows:min-content;
-  align-content:start;
-  gap:10px 12px;
-  padding:4px;
-  overflow-y:auto;
-  overflow-x:hidden;
-  overscroll-behavior:contain;
-  scrollbar-width:thin;
-  scrollbar-color:#ffffff45 transparent;
+  display:block;
+  overflow:hidden;
+  padding:0;
+  touch-action:pan-y;
 }
 
 .app-icon{
-  width:80px;
+  position:absolute;
+  left:0;
+  top:0;
+  width:86px;
+  min-height:82px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  gap:5px;
   text-align:center;
-  cursor:pointer;
-  font-size:13px;
-  padding:10px 4px;
-  border-radius:12px;
+  cursor:grab;
+  font-size:12px;
+  line-height:1.25;
+  padding:8px 4px;
+  border:1px solid transparent;
+  border-radius:13px;
+  user-select:none;
+  touch-action:none;
+  -webkit-user-select:none;
 }
 
-.app-icon:hover{background:#ffffff20}
-.app-icon div{font-size:32px;margin-bottom:8px}
+.app-icon:active{cursor:grabbing}
+.app-icon:hover{background:#ffffff20;border-color:#ffffff18}
+.app-icon div{font-size:32px;line-height:1.15}
+.app-icon span{max-width:100%;overflow-wrap:anywhere;text-shadow:0 1px 3px #000}
 
 /* ПАНЕЛЬ ЗАДАЧ */
 .taskbar{
@@ -927,7 +936,7 @@ function changeTheme(){
   window.addEventListener("load", async () => {
     try {
       const registration = await navigator.serviceWorker.register(
-        "./sw.js?v=2.0.1-beta-fix5",
+        "./sw.js?v=2.0.1-beta-fix6",
         { scope: "./", updateViaCache: "none" }
       );
       await registration.update();
