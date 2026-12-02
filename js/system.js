@@ -1,8 +1,10 @@
-/* Uchi OS 1.5.4 — Core System */
+/* Uchi OS 1.5.5 Beta — Core System */
 
 const UchiOS = {
   name: "Uchi OS",
-  version: "1.5.4",
+  version: "1.5.5",
+  versionLabel: "1.5.5 Beta",
+  channel: "beta",
   codename: "Unified Shell",
   status: "running",
 
@@ -18,9 +20,9 @@ const UchiOS = {
       const system = document.getElementById("systemVersion");
       const about = document.getElementById("aboutSystemVersion");
 
-      if (boot) boot.textContent = this.name + " • Version " + this.version;
-      if (system) system.textContent = this.version;
-      if (about) about.textContent = this.version;
+      if (boot) boot.textContent = this.name + " • Version " + this.versionLabel;
+      if (system) system.textContent = this.versionLabel;
+      if (about) about.textContent = this.versionLabel;
     };
 
     if (document.readyState === "loading") {
@@ -34,6 +36,8 @@ const UchiOS = {
     return {
       name: this.name,
       version: this.version,
+      versionLabel: this.versionLabel,
+      channel: this.channel,
       codename: this.codename,
       status: this.status
     };
