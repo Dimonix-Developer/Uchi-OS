@@ -1,0 +1,20 @@
+:root {
+  color-scheme: dark;
+  --bg: #111318;
+  --surface: #202127;
+  --surface-high: #292a31;
+  --primary: #d0bcff;
+  --text: #f2eff7;
+  --muted: #aaa6b2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
