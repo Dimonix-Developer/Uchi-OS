@@ -1,14 +1,9 @@
-/* Uchi OS — Settings version picker + universal update center */
+/* Uchi OS — universal update center (version switching removed from Settings) */
 const UchiUpdateCenter = {
   currentVersion: String(UchiOS.version),
   currentVersionLabel: String(UchiOS.versionLabel || UchiOS.version),
   basePath: "/Uchi-OS/",
   manifestUrl: "/Uchi-OS/version.json",
-  versions: [
-    { version:"1.5.5", title:"Uchi OS 1.5.5 Beta", note:"Актуальная Beta-сборка", path:"/" },
-    { version:"1.5.4", title:"Uchi OS 1.5.4", note:"Предыдущая версия · Stable", path:"/versions/1.5.4/" },
-    { version:"0.9.0", title:"Uchi OS 0.9.0", note:"Ранняя версия · Archive", path:"/versions/0.9.0/" }
-  ],
   init() {
     if (typeof UchiSettings === "undefined" || typeof UchiSettings.init !== "function") return;
     const originalInit=UchiSettings.init.bind(UchiSettings);
@@ -16,25 +11,8 @@ const UchiUpdateCenter = {
   },
   mount() {
     const content=document.querySelector("#settings .window-content");
-    if(!content||document.getElementById("uchiVersionManager"))return;
-    const groups=[...new Set(this.versions.map(v=>v.version.split(".").slice(0,2).join(".")+"."))];
-    const currentGroup=this.currentVersion.split(".").slice(0,2).join(".")+".";
-    const selectedGroup=groups.includes(currentGroup)?currentGroup:groups[0];
-    const options=this.versions.filter(v=>v.version.startsWith(selectedGroup));
-    const selectedVersion=options.some(v=>v.version===this.currentVersion)?this.currentVersion:options[0].version;
+    if(!content||document.getElementById("uchiUpdateCard"))return;
     content.insertAdjacentHTML("beforeend",`
-      <hr>
-      <section id="uchiVersionManager" class="uchi-update-card">
-        <div class="uchi-update-heading"><span class="uchi-update-icon">🔄</span><div><h3>Выбор версии</h3><small>Выбери линейку и конкретный выпуск</small></div></div>
-        <p>Сейчас запущена: <strong>${this.currentVersionLabel}</strong></p>
-        <label class="uchi-picker-label" for="uchiVersionFamily">Линейка версии</label>
-        <select id="uchiVersionFamily" class="uchi-version-select">${groups.map(g=>`<option value="${g}" ${g===selectedGroup?"selected":""}>${g}</option>`).join("")}</select>
-        <label class="uchi-picker-label" for="uchiVersionBuild">Выбрать версию</label>
-        <select id="uchiVersionBuild" class="uchi-version-select">${options.map(v=>`<option value="${v.version}" ${v.version===selectedVersion?"selected":""}>${v.version}${v.version==="1.5.5"?" Beta":""}</option>`).join("")}</select>
-        <p id="uchiVersionDescription" class="uchi-version-help">${options.find(v=>v.version===selectedVersion).note}</p>
-        <button type="button" id="uchiApplyVersion" class="uchi-version-apply" ${selectedVersion===this.currentVersion?"disabled":""}>Переключиться на выбранную версию</button>
-        <p class="uchi-version-help">Сначала выбери, например, линейку 1.5., затем конкретный выпуск — 1.5.4. Архивные сборки сохраняются.</p>
-      </section>
       <hr>
       <section id="uchiUpdateCard" class="uchi-update-card">
         <div class="uchi-update-heading"><span class="uchi-update-icon">⬆️</span><div><h3>Центр обновлений</h3><small>Проверка обновлений для всех версий</small><span class="uchi-beta-badge">BETA</span></div></div>
@@ -56,36 +34,12 @@ const UchiUpdateCenter = {
         <small class="uchi-update-footnote">Проведи ползунок почти до конца и отпусти. Если отпустить раньше 95%, он вернётся в начало.</small>
       </section>`);
     this.addStyles();
-    const family=document.getElementById("uchiVersionFamily");
-    const build=document.getElementById("uchiVersionBuild");
-    const apply=document.getElementById("uchiApplyVersion");
-    const description=document.getElementById("uchiVersionDescription");
-    family.addEventListener("change",()=>{
-      const list=this.versions.filter(v=>v.version.startsWith(family.value));
-      build.innerHTML=list.map(v=>`<option value="${v.version}">${v.version}${v.version==="1.5.5"?" Beta":""}</option>`).join("");
-      this.refreshVersionChoice();
-    });
-    build.addEventListener("change",()=>this.refreshVersionChoice());
-    apply.addEventListener("click",()=>{
-      const item=this.versions.find(v=>v.version===build.value);
-      if(!item||item.version===this.currentVersion)return;
-      const destination=this.basePath+(item.path==="/"?"":item.path.slice(1));
-      window.location.href=destination;
-    });
     const first=document.getElementById("uchiUpdateSlider");
     first.addEventListener("input",()=>this.updateProgress(first,"uchiCheckProgress"));
     first.addEventListener("change",()=>{if(Number(first.value)>=95)this.check();else this.resetSlider(first,"uchiCheckProgress");});
     const second=document.getElementById("uchiUpdateConfirmSlider");
     second.addEventListener("input",()=>this.updateProgress(second,"uchiConfirmProgress"));
     second.addEventListener("change",()=>{if(Number(second.value)>=95)this.install();else this.resetSlider(second,"uchiConfirmProgress");});
-  },
-  refreshVersionChoice(){
-    const build=document.getElementById("uchiVersionBuild");
-    const item=this.versions.find(v=>v.version===build.value);
-    const description=document.getElementById("uchiVersionDescription");
-    const apply=document.getElementById("uchiApplyVersion");
-    if(description)description.textContent=item?item.note:"";
-    if(apply)apply.disabled=!item||item.version===this.currentVersion;
   },
   addStyles(){
     if(document.getElementById("uchiUpdateStyles"))return;
@@ -94,10 +48,6 @@ const UchiUpdateCenter = {
       .uchi-update-card{padding:18px;border:1px solid var(--border,#ffffff22);border-radius:18px;background:var(--surface,#202127);margin:14px 0}
       .uchi-update-heading{display:flex;align-items:center;gap:12px}.uchi-update-heading h3{margin:0 0 4px}
       .uchi-update-heading small,.uchi-update-footnote,.uchi-version-help{color:var(--muted,#aaa6b2)}.uchi-update-icon{font-size:30px}
-      .uchi-picker-label{display:block;margin:14px 0 7px;font-size:13px;font-weight:700}
-      .uchi-version-select{display:block;width:100%;min-height:44px;padding:10px 12px;border:1px solid #ffffff25;border-radius:12px;background:var(--surface,#202127);color:inherit;font:inherit}
-      .uchi-version-apply{width:100%;padding:13px;margin-top:8px;border:0;border-radius:13px;background:var(--primary,#b9a1ff);color:#17131f;font-weight:800;cursor:pointer}
-      .uchi-version-apply:disabled{opacity:.45;cursor:default}
       .uchi-beta-badge{display:inline-flex;margin:6px 0 0;padding:5px 9px;border-radius:999px;background:#d0bcff22;border:1px solid #d0bcff66;color:#d0bcff;font-size:11px;font-weight:800;letter-spacing:.7px}
       .uchi-beta-warning{margin:14px 0;padding:12px 14px;border:1px solid #e8b65b66;border-radius:14px;background:#e8b65b12;color:#f2d69d;font-size:13px;line-height:1.5}
       .uchi-version-help{font-size:12px;line-height:1.5;margin:12px 0 0}
