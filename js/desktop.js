@@ -12,6 +12,7 @@ const UchiDesktop = {
     this.initialized=true;
     console.log("Uchi OS 2.0.1: Desktop Manager ready");
   },
+  isVisible(win){ return !!win && getComputedStyle(win).display !== "none"; },
   createWindowTabs(){
     const taskbar=document.querySelector(".taskbar");
     if(!taskbar||document.getElementById("uchiWindowTabs"))return;
@@ -92,10 +93,10 @@ const UchiDesktop = {
     if(!this.tabHost)return;
     this.tabHost.querySelectorAll("[data-window-tab]").forEach(button=>{
       const win=document.getElementById(button.dataset.windowTab);
-      const active=!!win&&win.style.display!=="none"&&win===this.activeWindow;
+      const active=this.isVisible(win)&&win===this.activeWindow;
       button.style.background=active?"#cbb8ff":"#ffffff12";
       button.style.color=active?"#28164f":"inherit";
-      button.style.opacity=win&&win.style.display!=="none"?"1":".55";
+      button.style.opacity=this.isVisible(win)?"1":".55";
     });
   },
   close(win){
@@ -114,7 +115,7 @@ const UchiDesktop = {
     this.activeWindow=null;this.updateWindowTabs();
   },
   findTopWindow(){
-    return [...document.querySelectorAll(".window")].filter(w=>w.style.display!=="none").sort((a,b)=>(Number(b.style.zIndex)||0)-(Number(a.style.zIndex)||0))[0]||null;
+    return [...document.querySelectorAll(".window")].filter(w=>this.isVisible(w)).sort((a,b)=>(Number(b.style.zIndex)||0)-(Number(a.style.zIndex)||0))[0]||null;
   },
   maximize(win){
     if(win.dataset.maximized==="true"){
@@ -164,16 +165,13 @@ const UchiDesktop = {
       if(target&&(target.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(target.tagName)))return;
       if(event.altKey&&event.key==="Tab"){
         event.preventDefault();
-        const open=[...document.querySelectorAll(".window")].filter(w=>w.style.display!=="none");
+        const open=[...document.querySelectorAll(".window")].filter(w=>this.isVisible(w));
         if(!open.length)return;
         const index=open.indexOf(this.activeWindow);
         this.focus(open[(index+1)%open.length]);
       }else if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="d"){
         event.preventDefault();
-        const any=[...document.querySelectorAll(".window")].some(w=>w.style.display!=="none");
-        if(any)this.closeWindows();
-        else document.querySelectorAll(".window").forEach(w=>{if(w.dataset.minimized==="true")this.openWindow(w.id);});
-      }else if(event.altKey&&event.key==="F4"&&this.activeWindow){
+        }else if(event.altKey&&event.key==="F4"&&this.activeWindow){
         event.preventDefault();this.close(this.activeWindow);
       }
     });
