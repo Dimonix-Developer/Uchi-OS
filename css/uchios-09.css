@@ -351,3 +351,156 @@ button:active {
     left: 10px;
   }
 }
+/* Uchi OS 0.9 — Applications UI */
+
+/* File Manager */
+.uchi-file-manager {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.uchi-file-manager h2 {
+  font-size: 25px;
+}
+
+.file-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.file-toolbar button,
+.uchi-browser button,
+.store-card button {
+  padding: 11px 16px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--primary-soft);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.file-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  margin: 8px 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: rgba(255,255,255,.045);
+  transition: .2s;
+}
+
+.file-item:hover {
+  background: var(--primary-soft);
+}
+
+.file-delete {
+  margin-left: auto;
+}
+
+/* Browser */
+.uchi-browser {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 450px;
+}
+
+.browser-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: rgba(255,255,255,.045);
+}
+
+.browser-toolbar input,
+.browser-home input {
+  min-width: 100px;
+  flex: 1;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: rgba(255,255,255,.08);
+  color: var(--text);
+}
+
+.browser-content {
+  flex: 1;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: rgba(255,255,255,.025);
+}
+
+.browser-home {
+  max-width: 650px;
+  margin: 45px auto;
+  text-align: center;
+}
+
+.browser-result {
+  padding: 17px;
+  margin: 12px 0;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: rgba(255,255,255,.045);
+}
+
+/* Store */
+.store-games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+}
+
+.store-card {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 21px;
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,.09),
+    rgba(255,255,255,.025)
+  );
+  transition: .2s ease;
+}
+
+.store-card:hover {
+  transform: translateY(-3px);
+  border-color: #b9a2ff77;
+}
+
+.store-card .game-icon {
+  font-size: 45px;
+}
+
+/* Chatly */
+#chatly .window-content {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Mobile applications */
+@media(max-width:700px) {
+  .browser-toolbar {
+    gap: 6px;
+  }
+
+  .browser-home {
+    margin: 25px auto;
+  }
+
+  .file-item {
+    padding: 12px;
+  }
+
+  .store-card {
+    padding: 15px;
+  }
+}
