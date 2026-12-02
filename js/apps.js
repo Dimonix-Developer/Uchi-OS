@@ -50,10 +50,84 @@ const UchiWindow = {
     const element = document.createElement("div");
     element.className = "app-icon";
     element.dataset.app = id;
-    element.innerHTML = `<div>${icon}</div>${name}`;
+    element.innerHTML = `<div>${icon}</div><span>${name}</span>`;
+    element.title = name;
+    element.addEventListener("dblclick", event => {
+      if (element.dataset.dragged === "true") {
+        element.dataset.dragged = "false";
+        return;
+      }
+      callback?.(event);
+    });
 
-    element.addEventListener("dblclick", callback);
     container.appendChild(element);
+    this.placeDesktopIcon(element, container);
+    this.enableDesktopIconDragging(element, container);
+  },
+
+  placeDesktopIcon(element, container) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem("uchi-desktop-icon-positions") || "{}"); } catch (_) {}
+    const area = container.getBoundingClientRect();
+    const id = element.dataset.app;
+    const maxX = Math.max(0, area.width - element.offsetWidth);
+    const maxY = Math.max(0, area.height - element.offsetHeight);
+    if (saved[id] && Number.isFinite(saved[id].x) && Number.isFinite(saved[id].y)) {
+      element.style.left = Math.max(0, Math.min(saved[id].x, maxX)) + "px";
+      element.style.top = Math.max(0, Math.min(saved[id].y, maxY)) + "px";
+      return;
+    }
+    const items = [...container.querySelectorAll(".app-icon")];
+    const index = items.indexOf(element);
+    const columns = Math.max(1, Math.floor((area.width + 12) / 108));
+    const rows = Math.max(1, Math.ceil(items.length / columns));
+    const col = index % columns;
+    const row = Math.floor(index / columns);
+    const x = columns === 1 ? 0 : col * Math.max(0, maxX) / (columns - 1);
+    const y = rows === 1 ? 0 : row * Math.max(0, maxY) / (rows - 1);
+    element.style.left = Math.round(x) + "px";
+    element.style.top = Math.round(y) + "px";
+  },
+
+  enableDesktopIconDragging(element, container) {
+    let startX = 0, startY = 0, originX = 0, originY = 0, moved = false;
+    element.addEventListener("pointerdown", event => {
+      if (event.button !== 0) return;
+      startX = event.clientX;
+      startY = event.clientY;
+      originX = parseFloat(element.style.left) || 0;
+      originY = parseFloat(element.style.top) || 0;
+      moved = false;
+      element.setPointerCapture?.(event.pointerId);
+    });
+    element.addEventListener("pointermove", event => {
+      if (!element.hasPointerCapture?.(event.pointerId)) return;
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      if (!moved && Math.hypot(dx, dy) < 6) return;
+      moved = true;
+      const area = container.getBoundingClientRect();
+      const maxX = Math.max(0, area.width - element.offsetWidth);
+      const maxY = Math.max(0, area.height - element.offsetHeight);
+      element.style.left = Math.max(0, Math.min(originX + dx, maxX)) + "px";
+      element.style.top = Math.max(0, Math.min(originY + dy, maxY)) + "px";
+      element.dataset.dragged = "true";
+    });
+    const finish = event => {
+      if (!element.hasPointerCapture?.(event.pointerId)) return;
+      element.releasePointerCapture(event.pointerId);
+      if (!moved) return;
+      const positions = {};
+      try { Object.assign(positions, JSON.parse(localStorage.getItem("uchi-desktop-icon-positions") || "{}")); } catch (_) {}
+      positions[element.dataset.app] = {
+        x: parseFloat(element.style.left) || 0,
+        y: parseFloat(element.style.top) || 0
+      };
+      localStorage.setItem("uchi-desktop-icon-positions", JSON.stringify(positions));
+      setTimeout(() => { element.dataset.dragged = "false"; }, 0);
+    };
+    element.addEventListener("pointerup", finish);
+    element.addEventListener("pointercancel", finish);
   },
 
   addStartButton(id, name, icon, callback) {
