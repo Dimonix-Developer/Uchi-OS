@@ -1,0 +1,537 @@
+
+/* Uchi OS 0.9.0 — Full Interface Design */
+
+:root {
+  color-scheme: dark;
+  --bg: #090b13;
+  --surface: rgba(25, 29, 45, .88);
+  --surface2: rgba(37, 43, 64, .94);
+  --primary: #b9a2ff;
+  --primary-soft: rgba(185, 162, 255, .16);
+  --text: #f5f3ff;
+  --muted: #a4a6ba;
+  --border: rgba(255,255,255,.12);
+  --radius: 22px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  transition:
+    background .2s ease,
+    transform .2s ease,
+    border-color .2s ease;
+}
+
+button:active {
+  transform: scale(.97);
+}
+
+/* DESKTOP */
+
+.desktop {
+  background:
+    radial-gradient(ellipse at 75% 20%, #55418b 0%, transparent 42%),
+    radial-gradient(ellipse at 15% 85%, #244b78 0%, transparent 45%),
+    linear-gradient(135deg, #101323, #080a11) !important;
+}
+
+.logo {
+  font-size: 25px;
+  letter-spacing: 1.5px;
+  text-shadow: 0 5px 25px #0008;
+}
+
+.logo span {
+  color: var(--primary);
+}
+
+/* DESKTOP ICONS */
+
+.icons {
+  gap: 12px;
+}
+
+.app-icon {
+  width: 92px;
+  padding: 13px 7px;
+  border: 1px solid transparent;
+  border-radius: 17px;
+  transition: .2s ease;
+}
+
+.app-icon:hover {
+  background: rgba(255,255,255,.10);
+  border-color: var(--border);
+  transform: translateY(-2px);
+}
+
+.app-icon div {
+  font-size: 35px;
+  filter: drop-shadow(0 5px 8px #0005);
+}
+
+/* TASKBAR */
+
+.taskbar {
+  height: 72px;
+  width: min(94%, 760px);
+  bottom: 14px;
+  gap: 10px;
+  padding: 10px 15px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 24px;
+  background: rgba(18,20,32,.76);
+  backdrop-filter: blur(35px) saturate(150%);
+  box-shadow: 0 15px 50px #0007;
+}
+
+.task {
+  width: 49px;
+  height: 49px;
+  border-radius: 16px;
+  font-size: 25px;
+}
+
+.task:hover {
+  background: rgba(255,255,255,.13);
+}
+
+.task.start,
+.start {
+  background: var(--primary);
+  color: #21153f;
+  box-shadow: 0 5px 20px #b9a2ff35;
+}
+
+/* START MENU */
+
+#startMenu {
+  width: min(92%, 470px);
+  bottom: 100px;
+  padding: 27px;
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  background: rgba(19,22,36,.91);
+  backdrop-filter: blur(35px);
+  box-shadow: 0 25px 90px #0009;
+  animation: uchMenuIn .22s ease;
+}
+
+#startMenu h2 {
+  font-size: 25px;
+  letter-spacing: -.5px;
+}
+
+.start-grid {
+  gap: 12px;
+}
+
+.start-app {
+  min-height: 92px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background: rgba(255,255,255,.055);
+  color: var(--text);
+}
+
+.start-app:hover {
+  background: var(--primary-soft);
+  border-color: #b9a2ff55;
+}
+
+.start-app div {
+  font-size: 31px;
+}
+
+/* WINDOWS */
+
+.window {
+  min-width: min(300px, 90vw);
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 24px;
+  background: rgba(22,25,40,.94);
+  backdrop-filter: blur(35px) saturate(140%);
+  box-shadow:
+    0 30px 100px #0009,
+    inset 0 1px rgba(255,255,255,.06);
+  animation: uchWindowIn .2s ease;
+}
+
+.window-head {
+  min-height: 58px;
+  padding: 16px 19px;
+  background: rgba(255,255,255,.045);
+  border-bottom: 1px solid var(--border);
+}
+
+.window-content {
+  color: var(--text);
+}
+
+.close {
+  background: rgba(255,255,255,.10);
+  border: 1px solid var(--border);
+}
+
+.close:hover {
+  background: #e85d6a;
+}
+
+/* SETTINGS AND CARDS */
+
+.setting {
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: rgba(255,255,255,.045);
+}
+
+.window-content button {
+  border-radius: 13px;
+}
+
+.window-content h1,
+.window-content h2,
+.window-content h3 {
+  letter-spacing: -.4px;
+}
+
+/* NOTIFICATIONS */
+
+.notification-center {
+  border: 1px solid var(--border);
+  border-radius: 25px;
+  background: rgba(19,22,36,.94);
+  backdrop-filter: blur(35px);
+  box-shadow: 0 20px 70px #0008;
+  animation: uchMenuIn .2s ease;
+}
+
+.quick-setting {
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: rgba(255,255,255,.07);
+}
+
+.quick-setting.active {
+  background: var(--primary);
+  color: #21153f;
+}
+
+.notification-card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: rgba(255,255,255,.055);
+}
+
+/* BOOT SCREEN */
+
+#bootScreen {
+  background:
+    radial-gradient(ellipse at 50% 40%, #55418b 0%, transparent 55%),
+    #090b13;
+}
+
+.boot-logo {
+  font-size: 54px;
+  letter-spacing: 3px;
+  text-shadow: 0 10px 45px #b9a2ff55;
+}
+
+.loader {
+  height: 5px;
+  border-radius: 20px;
+  background: rgba(255,255,255,.12);
+}
+
+.loader-bar {
+  background: var(--primary);
+  box-shadow: 0 0 20px var(--primary);
+}
+
+/* LOCK AND SHUTDOWN */
+
+.lock-screen,
+.shutdown-screen {
+  background:
+    radial-gradient(ellipse at 50% 35%, #55418b, transparent 55%),
+    linear-gradient(135deg,#101323,#080a11);
+}
+
+/* SCROLLBARS */
+
+.window-content,
+.notification-center {
+  scrollbar-width: thin;
+  scrollbar-color: #8d79c8 transparent;
+}
+
+.window-content::-webkit-scrollbar,
+.notification-center::-webkit-scrollbar {
+  width: 7px;
+}
+
+.window-content::-webkit-scrollbar-thumb,
+.notification-center::-webkit-scrollbar-thumb {
+  background: #8d79c8;
+  border-radius: 20px;
+}
+
+/* ANIMATIONS */
+
+@keyframes uchMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes uchWindowIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* MOBILE */
+
+@media(max-width:700px) {
+  .taskbar {
+    height: 64px;
+    bottom: 9px;
+    border-radius: 21px;
+    gap: 4px;
+    padding: 7px;
+  }
+
+  .task {
+    width: 43px;
+    height: 45px;
+    font-size: 23px;
+  }
+
+  #startMenu {
+    bottom: 84px;
+    padding: 20px;
+  }
+
+  .window {
+    width: 94% !important;
+    max-height: 82vh;
+    overflow: auto;
+  }
+
+  .window-content {
+    padding: 18px;
+  }
+
+  .icons {
+    top: 85px;
+    left: 10px;
+  }
+}
+/* Uchi OS 0.9 — Applications UI */
+
+/* File Manager */
+.uchi-file-manager {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.uchi-file-manager h2 {
+  font-size: 25px;
+}
+
+.file-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.file-toolbar button,
+.uchi-browser button,
+.store-card button {
+  padding: 11px 16px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--primary-soft);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.file-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  margin: 8px 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: rgba(255,255,255,.045);
+  transition: .2s;
+}
+
+.file-item:hover {
+  background: var(--primary-soft);
+}
+
+.file-delete {
+  margin-left: auto;
+}
+
+/* Browser */
+.uchi-browser {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 450px;
+}
+
+.browser-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: rgba(255,255,255,.045);
+}
+
+.browser-toolbar input,
+.browser-home input {
+  min-width: 100px;
+  flex: 1;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: rgba(255,255,255,.08);
+  color: var(--text);
+}
+
+.browser-content {
+  flex: 1;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: rgba(255,255,255,.025);
+}
+
+.browser-home {
+  max-width: 650px;
+  margin: 45px auto;
+  text-align: center;
+}
+
+.browser-result {
+  padding: 17px;
+  margin: 12px 0;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: rgba(255,255,255,.045);
+}
+
+/* Store */
+.store-games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+}
+
+.store-card {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 21px;
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,.09),
+    rgba(255,255,255,.025)
+  );
+  transition: .2s ease;
+}
+
+.store-card:hover {
+  transform: translateY(-3px);
+  border-color: #b9a2ff77;
+}
+
+.store-card .game-icon {
+  font-size: 45px;
+}
+
+/* Chatly */
+#chatly .window-content {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Mobile applications */
+@media(max-width:700px) {
+  .browser-toolbar {
+    gap: 6px;
+  }
+
+  .browser-home {
+    margin: 25px auto;
+  }
+
+  .file-item {
+    padding: 12px;
+  }
+
+  .store-card {
+    padding: 15px;
+  }
+}
+
+
+/* Uchi OS 1.5.2 — Responsive, always-accessible app windows */
+.window {
+  width: min(92vw, 760px);
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 110px);
+  max-height: calc(100dvh - 110px);
+  overflow: hidden;
+}
+.window-head { position: relative; flex: 0 0 auto; min-width: 0; gap: 10px; }
+.window-head > div { flex: 0 0 auto; }
+.window-head button { flex: 0 0 auto; min-width: 34px; min-height: 34px; }
+.window-content {
+  min-height: 0;
+  max-height: calc(100vh - 180px);
+  max-height: calc(100dvh - 180px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 700px) {
+  .window { width: calc(100vw - 20px) !important; max-width: calc(100vw - 20px); max-height: calc(100vh - 88px); max-height: calc(100dvh - 88px); overflow: hidden; }
+  .window-head { min-height: 54px; padding: 12px; }
+  .window-content { max-height: calc(100vh - 158px); max-height: calc(100dvh - 158px); padding: 16px; }
+}
+@media (max-height: 600px) {
+  .window { max-height: calc(100vh - 76px); max-height: calc(100dvh - 76px); }
+  .window-content { max-height: calc(100vh - 140px); max-height: calc(100dvh - 140px); }
+}
