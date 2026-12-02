@@ -169,9 +169,7 @@ const UchiDesktop = {
         if(!open.length)return;
         const index=open.indexOf(this.activeWindow);
         this.focus(open[(index+1)%open.length]);
-      }else if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="d"){
-        event.preventDefault();
-        }else if(event.altKey&&event.key==="F4"&&this.activeWindow){
+      }else if(event.altKey&&event.key==="F4"&&this.activeWindow){
         event.preventDefault();this.close(this.activeWindow);
       }
     });
