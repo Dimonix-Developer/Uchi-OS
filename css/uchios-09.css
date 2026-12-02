@@ -504,3 +504,34 @@ button:active {
     padding: 15px;
   }
 }
+
+
+/* Uchi OS 1.5.2 — Responsive, always-accessible app windows */
+.window {
+  width: min(92vw, 760px);
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 110px);
+  max-height: calc(100dvh - 110px);
+  overflow: hidden;
+}
+.window-head { position: relative; flex: 0 0 auto; min-width: 0; gap: 10px; }
+.window-head > div { flex: 0 0 auto; }
+.window-head button { flex: 0 0 auto; min-width: 34px; min-height: 34px; }
+.window-content {
+  min-height: 0;
+  max-height: calc(100vh - 180px);
+  max-height: calc(100dvh - 180px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 700px) {
+  .window { width: calc(100vw - 20px) !important; max-width: calc(100vw - 20px); max-height: calc(100vh - 88px); max-height: calc(100dvh - 88px); overflow: hidden; }
+  .window-head { min-height: 54px; padding: 12px; }
+  .window-content { max-height: calc(100vh - 158px); max-height: calc(100dvh - 158px); padding: 16px; }
+}
+@media (max-height: 600px) {
+  .window { max-height: calc(100vh - 76px); max-height: calc(100dvh - 76px); }
+  .window-content { max-height: calc(100vh - 140px); max-height: calc(100dvh - 140px); }
+}
