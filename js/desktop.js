@@ -77,7 +77,7 @@ const UchiDesktop = {
     if(!button){
       const title=win.querySelector(".window-head")?.textContent?.trim()||win.id;
       const registered=(typeof UchiApps!=="undefined"&&UchiApps.find(win.id))||(typeof UchiSystemApps!=="undefined"&&UchiSystemApps.definitions.find(app=>app.id===win.id));
-      const icon=registered?.icon||win.querySelector(".window-head span")?.textContent?.trim().split(/\\s+/)[0]||"🪟";
+      const icon=registered?.icon||win.querySelector(".window-head span")?.textContent?.trim().split(/\s+/)[0]||"🪟";
       button=document.createElement("button");
       button.type="button";button.dataset.windowTab=win.id;button.textContent=icon;
       button.title=title;
