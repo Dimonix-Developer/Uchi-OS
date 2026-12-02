@@ -15,7 +15,7 @@ const UchiUpdateCenter = {
     if (!content || document.getElementById("uchiUpdateCard")) return;
     content.insertAdjacentHTML("beforeend", `
       <hr><section id="uchiUpdateCard" class="uchi-update-card">
-        <div class="uchi-update-heading"><span class="uchi-update-icon">⬆️</span><div><h3>Центр обновлений</h3><small>Безопасная проверка выпусков Uchi OS</small><span class="uchi-stable-badge">STABLE</span></div></div>
+        <div class="uchi-update-heading"><span class="uchi-update-icon">⬆️</span><div><h3>Центр обновлений</h3><small>Проверка тестовых выпусков Uchi OS</small><span class="uchi-stable-badge">BETA</span></div></div>
         <p>Установленная версия: <strong id="uchiInstalledVersion">${this.currentVersionLabel}</strong></p>
         <p id="uchiUpdateStatus" role="status" aria-live="polite">Проведи ползунок, чтобы проверить обновления.</p>
         <div id="uchiUpdateNotes"></div>
@@ -30,7 +30,7 @@ const UchiUpdateCenter = {
           <input id="uchiUpdateConfirmSlider" class="uchi-update-slider" type="range" min="0" max="100" value="0" aria-label="Провести для подтверждения обновления">
           <div class="uchi-progress-track"><div id="uchiConfirmProgress" class="uchi-progress-fill"></div></div>
         </div>
-        <small class="uchi-update-footnote">Проведи ползунок до конца. Если не получилось с первого раза, повтори движение.</small>
+        <small class="uchi-update-footnote">BETA: тестовый выпуск. Сохраняй важные данные отдельно. Проведи ползунок до конца.</small>
       </section>`);
     this.addStyles();
     this.bindSlider("uchiUpdateSlider", "uchiCheckProgress", () => this.check());
@@ -60,7 +60,7 @@ const UchiUpdateCenter = {
       .uchi-update-card{padding:18px;border:1px solid #ffffff24;border-radius:20px;background:var(--surface,#202127);margin:14px 0}
       .uchi-update-heading{display:flex;align-items:center;gap:12px}.uchi-update-heading h3{margin:0 0 4px}
       .uchi-update-heading small,.uchi-update-footnote{color:var(--muted,#aaa6b2)}.uchi-update-icon{font-size:30px}
-      .uchi-stable-badge{display:inline-flex;margin:6px 0 0;padding:5px 9px;border-radius:999px;background:#48c78e20;border:1px solid #48c78e66;color:#78e0ad;font-size:11px;font-weight:800;letter-spacing:.7px}
+      .uchi-stable-badge{display:inline-flex;margin:6px 0 0;padding:5px 9px;border-radius:999px;background:#f2b84b20;border:1px solid #f2b84b66;color:#ffd27a;font-size:11px;font-weight:800;letter-spacing:.7px}
       .uchi-update-footnote{display:block;line-height:1.5;margin-top:12px}#uchiUpdateStatus{line-height:1.5}
       .uchi-slider-block{margin:18px 0;padding:14px;border-radius:16px;background:#ffffff0b}
       .uchi-slider-block[hidden]{display:none}.uchi-slider-labels{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px;color:var(--muted,#aaa6b2);font-size:13px}
