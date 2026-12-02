@@ -415,7 +415,7 @@ const UchiSettings = {
         <hr>
 
         <h3>💻 О системе</h3>
-        <p>Uchi OS ${UchiOS.version}</p>
+        <p>Версия системы: <strong><span id="systemVersion">${UchiOS.versionLabel || UchiOS.version}</span></strong></p><p style="color:#d9ad55;font-size:12px">BETA · Тестовая сборка</p>
       `;
 
       const input = content.querySelector("#uchiWallpaperInput");
