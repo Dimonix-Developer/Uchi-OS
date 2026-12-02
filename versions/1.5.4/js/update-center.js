@@ -77,7 +77,7 @@ const UchiUpdateCenter = {
     const response = await fetch(this.manifestUrl + "?t=" + Date.now(), {cache:"no-store"});
     if (!response.ok) throw new Error("Не удалось загрузить version.json");
     const data = await response.json();
-    if (!data || !/^\\d+(\\.\\d+){1,2}$/.test(String(data.version || ""))) throw new Error("Некорректный номер версии");
+    if (!data || !/^\d+(\.\d+){1,2}$/.test(String(data.version || ""))) throw new Error("Некорректный номер версии");
     return data;
   },
   async check() {
