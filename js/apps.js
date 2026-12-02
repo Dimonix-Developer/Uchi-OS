@@ -133,7 +133,19 @@ const UchiWindow = {
   },
 
   enableDesktopIconDragging(element, container) {
-    let startX = 0, startY = 0, originX = 0, originY = 0, moved = false;
+    let startX = 0, startY = 0, originX = 0, originY = 0;
+    let moved = false;
+    let suppressClickUntil = 0;
+
+    // A drag must never be interpreted as the click that launches an app.
+    element.addEventListener("click", event => {
+      if (Date.now() <= suppressClickUntil) {
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+      }
+    }, true);
+
     element.addEventListener("pointerdown", event => {
       if (event.button !== 0) return;
       startX = event.clientX;
@@ -143,12 +155,16 @@ const UchiWindow = {
       moved = false;
       element.setPointerCapture?.(event.pointerId);
     });
+
     element.addEventListener("pointermove", event => {
       if (!element.hasPointerCapture?.(event.pointerId)) return;
       const dx = event.clientX - startX;
       const dy = event.clientY - startY;
-      if (!moved && Math.hypot(dx, dy) < 6) return;
+
+      // Ignore tiny hand movement; start dragging only after a clear gesture.
+      if (!moved && Math.hypot(dx, dy) < 8) return;
       moved = true;
+
       const area = container.getBoundingClientRect();
       const maxX = Math.max(0, area.width - element.offsetWidth);
       const maxY = Math.max(0, area.height - element.offsetHeight);
@@ -156,19 +172,32 @@ const UchiWindow = {
       element.style.top = Math.max(0, Math.min(originY + dy, maxY)) + "px";
       element.dataset.dragged = "true";
     });
+
     const finish = event => {
       if (!element.hasPointerCapture?.(event.pointerId)) return;
       element.releasePointerCapture(event.pointerId);
       if (!moved) return;
+
+      // Suppress the synthetic click generated when the pointer is released.
+      suppressClickUntil = Date.now() + 700;
       const positions = {};
-      try { Object.assign(positions, JSON.parse(localStorage.getItem("uchi-desktop-icon-positions") || "{}")); } catch (_) {}
+      try {
+        Object.assign(positions, JSON.parse(
+          localStorage.getItem("uchi-desktop-icon-positions") || "{}"
+        ));
+      } catch (_) {}
+
       positions[element.dataset.app] = {
         x: parseFloat(element.style.left) || 0,
         y: parseFloat(element.style.top) || 0
       };
-      localStorage.setItem("uchi-desktop-icon-positions", JSON.stringify(positions));
-      setTimeout(() => { element.dataset.dragged = "false"; }, 0);
+      try {
+        localStorage.setItem("uchi-desktop-icon-positions", JSON.stringify(positions));
+      } catch (_) {}
+
+      setTimeout(() => { element.dataset.dragged = "false"; }, 700);
     };
+
     element.addEventListener("pointerup", finish);
     element.addEventListener("pointercancel", finish);
   },
