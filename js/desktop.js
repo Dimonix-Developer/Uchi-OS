@@ -145,8 +145,10 @@ const UchiDesktop = {
   getTaskbarAppButton(id){return document.querySelector('.taskbar [data-app="'+id+'"]');},
   initPinnedApps(){
     const taskbar=document.querySelector(".taskbar");if(!taskbar)return;
-    let pinned=[];try{pinned=JSON.parse(localStorage.getItem("uchi-pinned-apps")||"[]");}catch(_){}
-    taskbar.querySelectorAll("[data-app]").forEach(button=>{if(!pinned.includes(button.dataset.app))pinned.push(button.dataset.app);});
+    const stored=localStorage.getItem("uchi-pinned-apps");
+    let pinned=[];
+    try{pinned=stored===null?[...taskbar.querySelectorAll("[data-app]")].map(button=>button.dataset.app):JSON.parse(stored||"[]");}catch(_){}
+    taskbar.querySelectorAll("[data-app]").forEach(button=>{if(!pinned.includes(button.dataset.app))button.remove();});
     pinned=[...new Set(pinned)].filter(id=>!!this.getAppInfo(id));
     try{localStorage.setItem("uchi-pinned-apps",JSON.stringify(pinned));}catch(_){}
     pinned.forEach(id=>this.ensureTaskbarApp(id));
