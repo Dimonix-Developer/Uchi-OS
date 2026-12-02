@@ -1,4 +1,4 @@
-/* Uchi OS 1.5 — Update Center
+/* Uchi OS 1.5.4 — Update Center
    GitHub Pages release checker.
    The published root site is the install target: GitHub Pages serves
    the files committed to the configured publishing branch/folder.
@@ -43,10 +43,10 @@ const UchiUpdateCenter = {
 
         <div class="uchi-update-actions">
           <button type="button" id="uchiCheckUpdate">🔎 Проверить обновления</button>
-          <button type="button" id="uchiInstallUpdate">⬇️ Установить / перезапустить</button>
+          <button type="button" id="uchiInstallUpdate">🔄 Проверить и перезапустить</button>
         </div>
         <small class="uchi-update-footnote">
-          Обновления публикуются вместе с файлами сайта Uchi OS.
+          Новые файлы загружаются автоматически при запуске и обновлении страницы. Перезапуск вручную обычно не требуется.
         </small>
       </section>
     `);
