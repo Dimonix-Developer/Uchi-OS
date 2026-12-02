@@ -75,11 +75,14 @@ const UchiDesktop = {
     if(!this.tabHost)return;
     let button=this.tabHost.querySelector('[data-window-tab="'+win.id+'"]');
     if(!button){
-      const title=win.querySelector(".window-head")?.childNodes[0]?.textContent?.trim()||win.id;
+      const title=win.querySelector(".window-head")?.textContent?.trim()||win.id;
+      const registered=(typeof UchiApps!=="undefined"&&UchiApps.find(win.id))||(typeof UchiSystemApps!=="undefined"&&UchiSystemApps.definitions.find(app=>app.id===win.id));
+      const icon=registered?.icon||win.querySelector(".window-head span")?.textContent?.trim().split(/\\s+/)[0]||"🪟";
       button=document.createElement("button");
-      button.type="button";button.dataset.windowTab=win.id;button.textContent=title.slice(0,12);
+      button.type="button";button.dataset.windowTab=win.id;button.textContent=icon;
       button.title=title;
-      button.style.cssText="flex:0 0 auto;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #ffffff25;border-radius:11px;padding:8px 10px;background:#ffffff12;color:inherit;font-size:12px;cursor:pointer";
+      button.setAttribute("aria-label",title);
+      button.style.cssText="flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff25;border-radius:12px;padding:0;background:#ffffff12;color:inherit;font-size:21px;cursor:pointer";
       button.addEventListener("click",()=>{
         if(win.style.display==="none")this.openWindow(win.id);
         else if(this.activeWindow===win)this.minimize(win);
@@ -101,6 +104,7 @@ const UchiDesktop = {
   },
   close(win){
     win.style.display="none";
+    this.tabHost?.querySelector('[data-window-tab="'+win.id+'"]')?.remove();
     if(this.activeWindow===win)this.activeWindow=this.findTopWindow();
     this.updateWindowTabs();
   },
@@ -112,6 +116,7 @@ const UchiDesktop = {
   },
   closeWindows(){
     document.querySelectorAll(".window").forEach(win=>win.style.display="none");
+    if(this.tabHost)this.tabHost.replaceChildren();
     this.activeWindow=null;this.updateWindowTabs();
   },
   findTopWindow(){
