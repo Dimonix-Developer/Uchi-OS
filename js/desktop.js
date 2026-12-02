@@ -1,175 +1,182 @@
-
-/* Uchi OS 0.3 — Desktop Window Manager */
-
+/* Uchi OS 2.0.1 — Desktop Window Manager */
 const UchiDesktop = {
-  initialized: false,
-  activeWindow: null,
-  zIndex: 100,
-
-  init() {
-    if (this.initialized) return;
-
-    document.querySelectorAll(".window").forEach(win => {
-      this.prepareWindow(win);
-    });
-
-    this.initialized = true;
-    console.log("Uchi OS 0.3: Desktop Manager ready");
+  initialized:false,
+  activeWindow:null,
+  zIndex:100,
+  tabHost:null,
+  init(){
+    if(this.initialized)return;
+    document.querySelectorAll(".window").forEach(win=>this.prepareWindow(win));
+    this.createWindowTabs();
+    this.bindKeyboardShortcuts();
+    this.initialized=true;
+    console.log("Uchi OS 2.0.1: Desktop Manager ready");
   },
-
-  prepareWindow(win) {
-    if (win.dataset.prepared) return;
-    win.dataset.prepared = "true";
-
-    const head = win.querySelector(".window-head");
-    if (!head) return;
-
-    const oldClose = head.querySelector(".close");
-    if (oldClose) oldClose.remove();
-
-    const controls = document.createElement("div");
-    controls.style.cssText =
-      "display:flex;gap:6px;align-items:center;margin-left:auto";
-
-    const makeButton = (symbol, title, action) => {
-      const btn = document.createElement("button");
-      btn.textContent = symbol;
-      btn.title = title;
-      btn.style.cssText =
-        "border:0;border-radius:8px;padding:7px 11px;" +
-        "background:#ffffff18;color:white;cursor:pointer";
-      btn.addEventListener("click", action);
+  createWindowTabs(){
+    const taskbar=document.querySelector(".taskbar");
+    if(!taskbar||document.getElementById("uchiWindowTabs"))return;
+    const host=document.createElement("div");
+    host.id="uchiWindowTabs";
+    host.style.cssText="display:flex;align-items:center;gap:5px;min-width:0;max-width:42%;overflow-x:auto";
+    taskbar.appendChild(host);
+    this.tabHost=host;
+  },
+  prepareWindow(win){
+    if(win.dataset.prepared)return;
+    win.dataset.prepared="true";
+    const head=win.querySelector(".window-head");
+    if(!head)return;
+    const oldClose=head.querySelector(".close");
+    if(oldClose)oldClose.remove();
+    const controls=document.createElement("div");
+    controls.style.cssText="display:flex;gap:6px;align-items:center;margin-left:auto;flex:0 0 auto";
+    const makeButton=(symbol,title,action)=>{
+      const btn=document.createElement("button");
+      btn.type="button";btn.textContent=symbol;btn.title=title;
+      btn.style.cssText="border:0;border-radius:9px;padding:7px 11px;background:#ffffff18;color:inherit;cursor:pointer";
+      btn.addEventListener("click",event=>{event.stopPropagation();action();});
       controls.appendChild(btn);
     };
-
-    makeButton("—", "Свернуть", () => this.minimize(win));
-    makeButton("□", "Развернуть", () => this.maximize(win));
-    makeButton("✕", "Закрыть", () => this.close(win));
-
+    makeButton("—","Свернуть",()=>this.minimize(win));
+    makeButton("□","Развернуть",()=>this.maximize(win));
+    makeButton("✕","Закрыть",()=>this.close(win));
     head.appendChild(controls);
-
-    head.style.cursor = "grab";
-    head.addEventListener("pointerdown", event => {
-      if (event.target.closest("button")) return;
-      this.startDrag(event, win, head);
+    head.style.cursor="grab";
+    head.addEventListener("pointerdown",event=>{
+      if(event.target.closest("button"))return;
+      this.startDrag(event,win,head);
     });
+    win.addEventListener("pointerdown",()=>this.focus(win));
   },
-
-  openWindow(id) {
-    const win = document.getElementById(id);
-
-    if (!win || !win.classList.contains("window")) {
-      console.warn("Uchi OS: окно не найдено:", id);
-      return false;
-    }
-
-    document.querySelectorAll(".window").forEach(item => {
-      item.style.display = "none";
-    });
-
+  openWindow(id){
+    const win=document.getElementById(id);
+    if(!win||!win.classList.contains("window")){console.warn("Uchi OS: окно не найдено:",id);return false;}
     this.prepareWindow(win);
-
-    win.style.display = "block";
-    win.style.zIndex = ++this.zIndex;
-
-    const menu = document.getElementById("startMenu");
-    if (menu) menu.style.display = "none";
-
-    this.activeWindow = win;
+    win.style.display="block";
+    if(win.dataset.minimized==="true")delete win.dataset.minimized;
+    this.focus(win);
+    const menu=document.getElementById("startMenu");
+    if(menu)menu.style.display="none";
+    const panel=document.getElementById("notificationCenter");
+    if(panel)panel.style.display="none";
+    this.addWindowTab(win);
     return true;
   },
-
-  close(win) {
-    win.style.display = "none";
-    if (this.activeWindow === win) this.activeWindow = null;
+  focus(win){
+    if(!win)return;
+    this.activeWindow=win;
+    win.style.zIndex=++this.zIndex;
+    document.querySelectorAll(".window").forEach(item=>item.classList.toggle("uchi-window-active",item===win));
+    this.updateWindowTabs();
   },
-
-  closeWindows() {
-    document.querySelectorAll(".window").forEach(win => {
-      win.style.display = "none";
+  addWindowTab(win){
+    if(!this.tabHost)this.createWindowTabs();
+    if(!this.tabHost)return;
+    let button=this.tabHost.querySelector('[data-window-tab="'+win.id+'"]');
+    if(!button){
+      const title=win.querySelector(".window-head")?.childNodes[0]?.textContent?.trim()||win.id;
+      button=document.createElement("button");
+      button.type="button";button.dataset.windowTab=win.id;button.textContent=title.slice(0,12);
+      button.title=title;
+      button.style.cssText="flex:0 0 auto;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #ffffff25;border-radius:11px;padding:8px 10px;background:#ffffff12;color:inherit;font-size:12px;cursor:pointer";
+      button.addEventListener("click",()=>{
+        if(win.style.display==="none")this.openWindow(win.id);
+        else if(this.activeWindow===win)this.minimize(win);
+        else this.focus(win);
+      });
+      this.tabHost.appendChild(button);
+    }
+    this.updateWindowTabs();
+  },
+  updateWindowTabs(){
+    if(!this.tabHost)return;
+    this.tabHost.querySelectorAll("[data-window-tab]").forEach(button=>{
+      const win=document.getElementById(button.dataset.windowTab);
+      const active=!!win&&win.style.display!=="none"&&win===this.activeWindow;
+      button.style.background=active?"#cbb8ff":"#ffffff12";
+      button.style.color=active?"#28164f":"inherit";
+      button.style.opacity=win&&win.style.display!=="none"?"1":".55";
     });
-    this.activeWindow = null;
   },
-
-  minimize(win) {
-    win.style.display = "none";
+  close(win){
+    win.style.display="none";
+    if(this.activeWindow===win)this.activeWindow=this.findTopWindow();
+    this.updateWindowTabs();
   },
-
-  maximize(win) {
-    if (win.dataset.maximized === "true") {
-      const old = JSON.parse(win.dataset.previousSize);
-      Object.assign(win.style, old);
-      win.dataset.maximized = "false";
+  minimize(win){
+    win.style.display="none";
+    win.dataset.minimized="true";
+    if(this.activeWindow===win)this.activeWindow=this.findTopWindow();
+    this.updateWindowTabs();
+  },
+  closeWindows(){
+    document.querySelectorAll(".window").forEach(win=>win.style.display="none");
+    this.activeWindow=null;this.updateWindowTabs();
+  },
+  findTopWindow(){
+    return [...document.querySelectorAll(".window")].filter(w=>w.style.display!=="none").sort((a,b)=>(Number(b.style.zIndex)||0)-(Number(a.style.zIndex)||0))[0]||null;
+  },
+  maximize(win){
+    if(win.dataset.maximized==="true"){
+      try{Object.assign(win.style,JSON.parse(win.dataset.previousSize||"{}"));}catch(_){}
+      win.dataset.maximized="false";
       return;
     }
-
-    win.dataset.previousSize = JSON.stringify({
-      top: win.style.top,
-      left: win.style.left,
-      width: win.style.width,
-      height: win.style.height,
-      transform: win.style.transform
-    });
-
-    Object.assign(win.style, {
-      top: "15px",
-      left: "15px",
-      width: "calc(100% - 30px)",
-      height: "calc(100% - 100px)",
-      transform: "none"
-    });
-
-    win.dataset.maximized = "true";
+    win.dataset.previousSize=JSON.stringify({top:win.style.top,left:win.style.left,width:win.style.width,height:win.style.height,transform:win.style.transform});
+    Object.assign(win.style,{top:"15px",left:"15px",width:"calc(100% - 30px)",height:"calc(100% - 100px)",transform:"none"});
+    win.dataset.maximized="true";
+    this.focus(win);
   },
-
-  startDrag(event, win, head) {
-    if (win.dataset.maximized === "true") return;
-    if (event.button !== 0) return;
-
+  startDrag(event,win,head){
+    if(win.dataset.maximized==="true"||event.button!==0)return;
     event.preventDefault();
-
-    const rect = win.getBoundingClientRect();
-
-    win.style.transform = "none";
-    win.style.left = rect.left + "px";
-    win.style.top = rect.top + "px";
-    win.style.zIndex = ++this.zIndex;
-
-    const startX = event.clientX;
-    const startY = event.clientY;
-    const startLeft = rect.left;
-    const startTop = rect.top;
-
-    const move = e => {
-      const width = win.offsetWidth;
-      const height = win.offsetHeight;
-      const margin = 8;
-      const nextLeft = startLeft + e.clientX - startX;
-      const nextTop = startTop + e.clientY - startY;
-
-      win.style.left = Math.max(
-        margin,
-        Math.min(nextLeft, window.innerWidth - width - margin)
-      ) + "px";
-
-      win.style.top = Math.max(
-        margin,
-        Math.min(nextTop, window.innerHeight - height - margin)
-      ) + "px";
+    const rect=win.getBoundingClientRect();
+    win.style.transform="none";win.style.left=rect.left+"px";win.style.top=rect.top+"px";
+    this.focus(win);
+    const startX=event.clientX,startY=event.clientY,startLeft=rect.left,startTop=rect.top;
+    const move=e=>{
+      const width=win.offsetWidth,height=win.offsetHeight;
+      win.style.left=Math.max(0,Math.min(startLeft+e.clientX-startX,innerWidth-width))+"px";
+      win.style.top=Math.max(0,Math.min(startTop+e.clientY-startY,innerHeight-height-70))+"px";
     };
-
-    const stop = () => {
-      document.removeEventListener("pointermove", move);
-      document.removeEventListener("pointerup", stop);
-      head.style.cursor = "grab";
+    const stop=e=>{
+      document.removeEventListener("pointermove",move);
+      document.removeEventListener("pointerup",stop);
+      head.style.cursor="grab";
+      if(e.clientX<18)this.snap(win,"left");
+      else if(e.clientX>innerWidth-18)this.snap(win,"right");
+      else if(e.clientY<12)this.maximize(win);
     };
-
-    head.style.cursor = "grabbing";
-    document.addEventListener("pointermove", move);
-    document.addEventListener("pointerup", stop);
+    head.style.cursor="grabbing";
+    document.addEventListener("pointermove",move);
+    document.addEventListener("pointerup",stop);
+  },
+  snap(win,side){
+    win.dataset.previousSize=JSON.stringify({top:win.style.top,left:win.style.left,width:win.style.width,height:win.style.height,transform:win.style.transform});
+    Object.assign(win.style,{top:"12px",left:side==="left"?"12px":"50%",width:"calc(50% - 18px)",height:"calc(100% - 100px)",transform:side==="left"?"none":"none"});
+    if(side==="right")win.style.left="calc(50% + 6px)";
+    win.dataset.maximized="true";win.dataset.snapped=side;
+    this.focus(win);
+  },
+  bindKeyboardShortcuts(){
+    document.addEventListener("keydown",event=>{
+      const target=event.target;
+      if(target&&(target.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(target.tagName)))return;
+      if(event.altKey&&event.key==="Tab"){
+        event.preventDefault();
+        const open=[...document.querySelectorAll(".window")].filter(w=>w.style.display!=="none");
+        if(!open.length)return;
+        const index=open.indexOf(this.activeWindow);
+        this.focus(open[(index+1)%open.length]);
+      }else if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="d"){
+        event.preventDefault();
+        const any=[...document.querySelectorAll(".window")].some(w=>w.style.display!=="none");
+        if(any)this.closeWindows();
+        else document.querySelectorAll(".window").forEach(w=>{if(w.dataset.minimized==="true")this.openWindow(w.id);});
+      }else if(event.altKey&&event.key==="F4"&&this.activeWindow){
+        event.preventDefault();this.close(this.activeWindow);
+      }
+    });
   }
 };
-
-document.addEventListener("DOMContentLoaded", () => {
-  UchiDesktop.init();
-});
+document.addEventListener("DOMContentLoaded",()=>UchiDesktop.init());
