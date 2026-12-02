@@ -175,17 +175,28 @@ const UchiDesktop = {
     let pinned=[];try{pinned=JSON.parse(localStorage.getItem("uchi-pinned-apps")||"[]");}catch(_){}
     if(!pinned.includes(id))pinned.push(id);
     try{localStorage.setItem("uchi-pinned-apps",JSON.stringify(pinned));}catch(_){}
-    this.ensureTaskbarApp(id);this.updateWindowTabs();return true;
+    this.ensureTaskbarApp(id);
+    this.tabHost?.querySelector('[data-window-tab="'+id+'"]')?.remove();
+    this.updateWindowTabs();return true;
   },
   unpinApp(id){
     let pinned=[];try{pinned=JSON.parse(localStorage.getItem("uchi-pinned-apps")||"[]");}catch(_){}
     pinned=pinned.filter(item=>item!==id);
     try{localStorage.setItem("uchi-pinned-apps",JSON.stringify(pinned));}catch(_){}
-    this.getTaskbarAppButton(id)?.remove();this.updateWindowTabs();return true;
+    this.getTaskbarAppButton(id)?.remove();
+    const win=document.getElementById(id);
+    if(win&&this.isVisible(win))this.addWindowTab(win);
+    this.updateWindowTabs();return true;
   },
   bindDesktopAppOptions(){
     const area=document.querySelector(".icons");if(!area||area.dataset.optionsBound==="true")return;
     area.dataset.optionsBound="true";
+    area.addEventListener("click",event=>{
+      const icon=event.target.closest(".app-icon[data-app]");if(!icon||icon.hasAttribute("onclick"))return;
+      const id=icon.dataset.app;
+      if(typeof UchiApps!=="undefined"&&UchiApps.find(id))UchiApps.launch(id);
+      else if(typeof UchiSystemApps!=="undefined"&&typeof UchiSystemApps.launch==="function")UchiSystemApps.launch(id);
+    });
     area.addEventListener("dblclick",event=>{
       const icon=event.target.closest(".app-icon[data-app]");if(!icon)return;
       event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
