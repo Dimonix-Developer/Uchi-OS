@@ -2,7 +2,7 @@
 
 const UchiOS = {
   name: "Uchi OS",
-  version: "0.3.0",
+  version: "0.9.0",
   codename: "First Foundation",
   status: "running",
 
