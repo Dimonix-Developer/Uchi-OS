@@ -2,7 +2,7 @@
 /* Uchi OS 0.9 — Update Center */
 
 const UchiUpdateCenter = {
-  currentVersion: "0.9.0",
+  currentVersion: UchiOS.version,
 
   init() {
     const originalInit = UchiSettings.init.bind(UchiSettings);
