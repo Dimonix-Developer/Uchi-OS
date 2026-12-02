@@ -216,3 +216,66 @@ body[data-shell] #startMenu,
 body[data-shell] .window {
   transition: background .25s ease, border-radius .25s ease;
 }
+ 
+/* Uchi OS 1.5 — ChromeOS shelf layout */
+body[data-shell="chromeos"] .taskbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+}
+
+body[data-shell="chromeos"] .shelf-left,
+body[data-shell="chromeos"] .shelf-center,
+body[data-shell="chromeos"] .shelf-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+body[data-shell="chromeos"] .shelf-left,
+body[data-shell="chromeos"] .shelf-right {
+  flex: 0 0 auto;
+}
+
+body[data-shell="chromeos"] .shelf-center {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+body[data-shell="chromeos"] .shelf-right .clock {
+  position: static;
+  padding: 7px 10px;
+  margin: 0;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+body[data-shell="chromeos"] .shelf-right .task {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 700px) {
+  body[data-shell="chromeos"] .taskbar {
+    width: calc(100% - 12px);
+    gap: 3px;
+    padding: 5px;
+  }
+
+  body[data-shell="chromeos"] .shelf-left,
+  body[data-shell="chromeos"] .shelf-center,
+  body[data-shell="chromeos"] .shelf-right {
+    gap: 3px;
+  }
+
+  body[data-shell="chromeos"] .shelf-right .clock {
+    padding: 5px 6px;
+    font-size: 10px;
+  }
+
+  body[data-shell="chromeos"] .task {
+    width: 38px;
+    height: 42px;
+  }
+}
