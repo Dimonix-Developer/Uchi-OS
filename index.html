@@ -8,16 +8,16 @@
 
 <link rel="stylesheet" href="./css/system.css?v=2.0.1">
 
-<script src="./js/system.js?v=2.0.1-beta-fix2" defer></script>
-<script src="./js/startup-update.js?v=2.0.1-beta-fix2" defer></script>
-<script src="./js/rollback-menu.js?v=2.0.1-beta-fix2" defer></script>
-<script src="./js/desktop.js?v=2.0.1-beta-fix2" defer></script>
-<script src="./js/apps.js?v=2.0.1-beta-fix2" defer></script>
-<script src="./js/system-apps.js?v=2.0.1-beta-fix2" defer></script>
-<script src="./js/update-center.js?v=2.0.1-beta-fix2" defer></script>
-<script src="./js/shell-manager.js?v=2.0.1-beta-fix2" defer></script>
-<script src="./js/minecraft.js?v=2.0.1-beta-fix2" defer></script>
-<script src="./js/chatly.js?v=2.0.1-beta-fix2" defer></script>
+<script src="./js/system.js?v=2.0.1-beta-fix3" defer></script>
+<script src="./js/startup-update.js?v=2.0.1-beta-fix3" defer></script>
+<script src="./js/rollback-menu.js?v=2.0.1-beta-fix3" defer></script>
+<script src="./js/desktop.js?v=2.0.1-beta-fix3" defer></script>
+<script src="./js/apps.js?v=2.0.1-beta-fix3" defer></script>
+<script src="./js/system-apps.js?v=2.0.1-beta-fix3" defer></script>
+<script src="./js/update-center.js?v=2.0.1-beta-fix3" defer></script>
+<script src="./js/shell-manager.js?v=2.0.1-beta-fix3" defer></script>
+<script src="./js/minecraft.js?v=2.0.1-beta-fix3" defer></script>
+<script src="./js/chatly.js?v=2.0.1-beta-fix3" defer></script>
 
 <style>
 :root{
@@ -150,9 +150,20 @@ body{
 .icons{
   position:absolute;
   top:90px;
+  bottom:90px;
   left:20px;
+  max-height:calc(100vh - 190px);
   display:grid;
-  gap:22px;
+  grid-template-columns:repeat(2,minmax(72px,80px));
+  grid-auto-rows:min-content;
+  align-content:start;
+  gap:10px 12px;
+  padding:4px;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#ffffff45 transparent;
 }
 
 .app-icon{
@@ -916,7 +927,7 @@ function changeTheme(){
   window.addEventListener("load", async () => {
     try {
       const registration = await navigator.serviceWorker.register(
-        "./sw.js?v=2.0.1-beta-fix2",
+        "./sw.js?v=2.0.1-beta-fix3",
         { scope: "./", updateViaCache: "none" }
       );
       await registration.update();
