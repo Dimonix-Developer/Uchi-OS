@@ -2,7 +2,7 @@
    Open by tapping the version label five times in Settings or About. */
 (() => {
   const versions = [
-    { version: "2.0.1", title: "Uchi OS 2.0.1", path: "/Uchi-OS/" },
+    { version: "2.0.1", title: "Uchi OS 2.0.1 Beta", path: "/Uchi-OS/" },
     { version: "1.5.4", title: "Uchi OS 1.5.4", path: "/Uchi-OS/versions/1.5.4/" },
     { version: "0.9.0", title: "Uchi OS 0.9.0", path: "/Uchi-OS/versions/0.9.0/" }
   ];
