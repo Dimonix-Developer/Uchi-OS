@@ -8,6 +8,9 @@ const UchiDesktop = {
     if(this.initialized)return;
     document.querySelectorAll(".window").forEach(win=>this.prepareWindow(win));
     this.createWindowTabs();
+    this.initPinnedApps();
+    this.bindDesktopAppOptions();
+    this.bindTaskbarApps();
     this.bindKeyboardShortcuts();
     this.initialized=true;
     console.log("Uchi OS 2.0.1: Desktop Manager ready");
@@ -71,6 +74,7 @@ const UchiDesktop = {
     this.updateWindowTabs();
   },
   addWindowTab(win){
+    if(this.getTaskbarAppButton(win.id)){this.updateWindowTabs();return;}
     if(!this.tabHost)this.createWindowTabs();
     if(!this.tabHost)return;
     let button=this.tabHost.querySelector('[data-window-tab="'+win.id+'"]');
@@ -93,6 +97,15 @@ const UchiDesktop = {
     this.updateWindowTabs();
   },
   updateWindowTabs(){
+    document.querySelectorAll(".taskbar [data-app]").forEach(button=>{
+      const win=document.getElementById(button.dataset.app);
+      const active=this.isVisible(win)&&win===this.activeWindow;
+      const running=this.isVisible(win);
+      button.classList.toggle("task-running",running);
+      button.classList.toggle("task-active",active);
+      button.style.background=active?"#cbb8ff":(running?"#ffffff25":"");
+      button.style.color=active?"#28164f":"";
+    });
     if(!this.tabHost)return;
     this.tabHost.querySelectorAll("[data-window-tab]").forEach(button=>{
       const win=document.getElementById(button.dataset.windowTab);
@@ -121,6 +134,83 @@ const UchiDesktop = {
   },
   findTopWindow(){
     return [...document.querySelectorAll(".window")].filter(w=>this.isVisible(w)).sort((a,b)=>(Number(b.style.zIndex)||0)-(Number(a.style.zIndex)||0))[0]||null;
+  },
+  getAppInfo(id){
+    const registered=(typeof UchiApps!=="undefined"&&UchiApps.find(id))||
+      (typeof UchiSystemApps!=="undefined"&&UchiSystemApps.definitions?.find(app=>app.id===id));
+    const win=document.getElementById(id);
+    if(!registered&&!win)return null;
+    return {id,name:registered?.name||win?.querySelector(".window-head")?.textContent?.trim()||id,icon:registered?.icon||"🪟"};
+  },
+  getTaskbarAppButton(id){return document.querySelector('.taskbar [data-app="'+id+'"]');},
+  initPinnedApps(){
+    const taskbar=document.querySelector(".taskbar");if(!taskbar)return;
+    let pinned=[];try{pinned=JSON.parse(localStorage.getItem("uchi-pinned-apps")||"[]");}catch(_){}
+    taskbar.querySelectorAll("[data-app]").forEach(button=>{if(!pinned.includes(button.dataset.app))pinned.push(button.dataset.app);});
+    pinned=[...new Set(pinned)].filter(id=>!!this.getAppInfo(id));
+    try{localStorage.setItem("uchi-pinned-apps",JSON.stringify(pinned));}catch(_){}
+    pinned.forEach(id=>this.ensureTaskbarApp(id));
+  },
+  ensureTaskbarApp(id){
+    const info=this.getAppInfo(id),taskbar=document.querySelector(".taskbar");if(!info||!taskbar)return null;
+    let button=this.getTaskbarAppButton(id);if(button)return button;
+    button=document.createElement("button");button.type="button";button.className="task";button.dataset.app=id;
+    button.dataset.appName=info.name;button.textContent=info.icon;button.title=info.name;button.setAttribute("aria-label",info.name);
+    const notification=taskbar.querySelector('[title="Уведомления"]');taskbar.insertBefore(button,notification||this.tabHost||null);return button;
+  },
+  bindTaskbarApps(){
+    const taskbar=document.querySelector(".taskbar");if(!taskbar||taskbar.dataset.appClicksBound==="true")return;
+    taskbar.dataset.appClicksBound="true";
+    taskbar.addEventListener("click",event=>{
+      const button=event.target.closest("[data-app]");if(!button||!taskbar.contains(button))return;
+      event.preventDefault();event.stopPropagation();
+      const id=button.dataset.app,win=document.getElementById(id);
+      if(win&&this.isVisible(win)){if(this.activeWindow===win)this.minimize(win);else this.focus(win);}
+      else if(typeof openApp==="function")openApp(id);
+      else if(typeof UchiApps!=="undefined")UchiApps.launch(id);
+    });
+  },
+  pinApp(id){
+    if(!this.getAppInfo(id))return false;
+    let pinned=[];try{pinned=JSON.parse(localStorage.getItem("uchi-pinned-apps")||"[]");}catch(_){}
+    if(!pinned.includes(id))pinned.push(id);
+    try{localStorage.setItem("uchi-pinned-apps",JSON.stringify(pinned));}catch(_){}
+    this.ensureTaskbarApp(id);this.updateWindowTabs();return true;
+  },
+  unpinApp(id){
+    let pinned=[];try{pinned=JSON.parse(localStorage.getItem("uchi-pinned-apps")||"[]");}catch(_){}
+    pinned=pinned.filter(item=>item!==id);
+    try{localStorage.setItem("uchi-pinned-apps",JSON.stringify(pinned));}catch(_){}
+    this.getTaskbarAppButton(id)?.remove();this.updateWindowTabs();return true;
+  },
+  bindDesktopAppOptions(){
+    const area=document.querySelector(".icons");if(!area||area.dataset.optionsBound==="true")return;
+    area.dataset.optionsBound="true";
+    area.addEventListener("dblclick",event=>{
+      const icon=event.target.closest(".app-icon[data-app]");if(!icon)return;
+      event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+      this.showAppOptions(icon.dataset.app);
+    },true);
+  },
+  showAppOptions(id){
+    const info=this.getAppInfo(id);if(!info)return;
+    let modal=document.getElementById("uchiAppOptions");
+    if(!modal){
+      modal=document.createElement("div");modal.id="uchiAppOptions";
+      modal.style.cssText="position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:20px;background:#05061099;backdrop-filter:blur(8px)";
+      modal.innerHTML='<section style="width:min(360px,100%);padding:22px;border:1px solid #ffffff30;border-radius:22px;background:#222433;color:#fff;box-shadow:0 20px 70px #0008"><div style="display:flex;align-items:center;gap:12px"><div id="uchiAppOptionsIcon" style="font-size:38px"></div><div><h2 id="uchiAppOptionsName" style="margin:0"></h2><small id="uchiAppOptionsId" style="opacity:.65"></small></div></div><p style="opacity:.8;margin:18px 0 12px">Параметры приложения</p><button id="uchiAppPin" type="button" style="width:100%;padding:12px;border:0;border-radius:12px;background:#cbb8ff;color:#28164f;font-weight:700;cursor:pointer"></button><button id="uchiAppLaunch" type="button" style="width:100%;margin-top:9px;padding:12px;border:1px solid #ffffff30;border-radius:12px;background:#ffffff12;color:#fff;cursor:pointer">Открыть приложение</button><button id="uchiAppOptionsClose" type="button" style="width:100%;margin-top:9px;padding:10px;border:0;border-radius:12px;background:transparent;color:#ddd;cursor:pointer">Закрыть</button></section>';
+      document.body.appendChild(modal);
+      modal.addEventListener("click",event=>{if(event.target===modal)modal.style.display="none";});
+      modal.querySelector("#uchiAppOptionsClose").onclick=()=>modal.style.display="none";
+    }
+    modal.querySelector("#uchiAppOptionsIcon").textContent=info.icon;
+    modal.querySelector("#uchiAppOptionsName").textContent=info.name;
+    modal.querySelector("#uchiAppOptionsId").textContent="Uchi OS · "+info.id;
+    const pin=modal.querySelector("#uchiAppPin"),isPinned=!!this.getTaskbarAppButton(id);
+    pin.textContent=isPinned?"📌 Открепить от панели задач":"📌 Закрепить на панели задач";
+    pin.onclick=()=>{if(this.getTaskbarAppButton(id))this.unpinApp(id);else this.pinApp(id);modal.style.display="none";};
+    modal.querySelector("#uchiAppLaunch").onclick=()=>{modal.style.display="none";if(typeof openApp==="function")openApp(id);else if(typeof UchiApps!=="undefined")UchiApps.launch(id);};
+    modal.style.display="flex";
   },
   maximize(win){
     if(win.dataset.maximized==="true"){
