@@ -1,8 +1,8 @@
-/* Uchi OS 1.5.5 Beta — network-first service worker
+/* Uchi OS 2.0.1 — network-first service worker
    Always prefer the latest GitHub Pages files while online.
    Keep a cache only as an offline fallback.
 */
-const UCHI_CACHE = "uchi-os-shell-v1.5.5-beta";
+const UCHI_CACHE = "uchi-os-shell-v2.0.1";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
