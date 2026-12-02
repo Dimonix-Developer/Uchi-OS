@@ -10,7 +10,10 @@ const UchiShellManager = {
     macos: "macOS"
   },
 
+  originalLayout: null,
+
   init() {
+    this.saveOriginalLayout();
     this.apply(this.current);
 
     if (typeof UchiSettings !== "undefined" &&
@@ -22,6 +25,47 @@ const UchiShellManager = {
         this.mount();
       };
     }
+  },
+
+  saveOriginalLayout() {
+    const taskbar = document.querySelector(".taskbar");
+    const desktop = document.querySelector(".desktop");
+
+    if (!taskbar || !desktop || this.originalLayout) return;
+
+    this.originalLayout = {
+      taskbar: [...taskbar.childNodes],
+      clockParent: desktop.querySelector(".clock")?.parentNode,
+      clockNext: desktop.querySelector(".clock")?.nextSibling
+    };
+  },
+
+  restoreOriginalLayout() {
+    const taskbar = document.querySelector(".taskbar");
+    const desktop = document.querySelector(".desktop");
+
+    if (!taskbar || !desktop || !this.originalLayout) return;
+
+    taskbar.querySelectorAll(
+      ".shelf-left, .shelf-center, .shelf-right"
+    ).forEach(zone => {
+      while (zone.firstChild) {
+        taskbar.insertBefore(zone.firstChild, zone);
+      }
+      zone.remove();
+    });
+
+    taskbar.replaceChildren(...this.originalLayout.taskbar);
+
+    const clock = desktop.querySelector(".clock");
+    if (clock && this.originalLayout.clockParent) {
+      this.originalLayout.clockParent.insertBefore(
+        clock,
+        this.originalLayout.clockNext
+      );
+    }
+
+    delete taskbar.dataset.shelfBuilt;
   },
 
   buildChromeShelf() {
@@ -59,8 +103,10 @@ const UchiShellManager = {
   },
 
   apply(shell) {
-    if (!this.shells[shell]) {
-      shell = "windows";
+    if (!this.shells[shell]) shell = "windows";
+
+    if (this.current === "chromeos" && shell !== "chromeos") {
+      this.restoreOriginalLayout();
     }
 
     this.current = shell;
@@ -91,30 +137,21 @@ const UchiShellManager = {
       "#settings .window-content"
     );
 
-    if (!content || document.getElementById("uchiShellCard")) {
-      return;
-    }
+    if (!content || document.getElementById("uchiShellCard")) return;
 
     content.insertAdjacentHTML("beforeend", `
       <hr>
-
       <section id="uchiShellCard">
         <h3>🖥️ Оболочка системы</h3>
         <p>Выбери внешний вид рабочего стола Uchi OS.</p>
 
-        <div style="
-          display:flex;
-          flex-wrap:wrap;
-          gap:10px;
-          margin:14px 0;
-        ">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0">
           <button data-shell-choice="windows">🪟 Windows 11</button>
           <button data-shell-choice="chromeos">🌐 ChromeOS</button>
           <button data-shell-choice="macos">🍎 macOS</button>
         </div>
 
         <p id="uchiShellStatus"></p>
-
         <small>Выбор сохраняется автоматически.</small>
       </section>
     `);
