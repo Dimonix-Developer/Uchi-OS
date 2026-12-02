@@ -772,10 +772,11 @@ function toggleStart(){
 
 /* ПРИЛОЖЕНИЯ */
 function closeApps(){
-  document.querySelectorAll('.window').forEach(w=>{
-    w.style.display='none';
-  });
-
+  if(typeof UchiDesktop!=="undefined"){
+    UchiDesktop.closeWindows();
+  }else{
+    document.querySelectorAll('.window').forEach(w=>{w.style.display='none';});
+  }
   document.getElementById('startMenu').style.display='none';
 }
 
