@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111318">
+<title>Uchi OS</title>
+
+<link rel="stylesheet" href="./css/system.css?v=1.5.4">
+
+<script src="./js/system.js?v=1.5.4" defer></script>
+<script src="./js/desktop.js?v=1.5.4" defer></script>
+<script src="./js/apps.js?v=1.5.4" defer></script>
+<script src="./js/update-center.js?v=1.5.4" defer></script>
+<script src="./js/shell-manager.js?v=1.5.4" defer></script>
+<script src="./js/minecraft.js?v=1.5.4" defer></script>
+<script src="./js/chatly.js?v=1.5.4" defer></script>
+
+<style>
+:root{
+  --bg:#111318;
+  --surface:#202127;
+  --surface2:#292a31;
+  --primary:#d0bcff;
+  --text:#f2eff7;
+  --muted:#aaa6b2;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  height:100vh;
+  overflow:hidden;
+  font-family:Arial,sans-serif;
+  color:var(--text);
+  background:var(--bg);
+}
+
+/* ЗАГРУЗКА */
+#bootScreen{
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  background:
+    radial-gradient(ellipse at 50% 40%,#423568 0%,transparent 55%),
+    #111318;
+}
+
+.boot-logo{
+  font-size:48px;
+  font-weight:bold;
+  letter-spacing:2px;
+}
+
+.boot-logo span{color:var(--primary)}
+
+.boot-subtitle{
+  margin-top:12px;
+  color:var(--muted);
+  font-size:14px;
+}
+
+.loader{
+  width:210px;
+  height:5px;
+  margin-top:35px;
+  overflow:hidden;
+  border-radius:20px;
+  background:#ffffff20;
+}
+
+.loader-bar{
+  width:35%;
+  height:100%;
+  border-radius:20px;
+  background:var(--primary);
+  animation:loading 1.4s ease-in-out infinite;
+}
+
+@keyframes loading{
+  0%{transform:translateX(-110%)}
+  100%{transform:translateX(310%)}
+}
+
+.boot-version{
+  position:absolute;
+  bottom:25px;
+  color:#777482;
+  font-size:12px;
+}
+
+/* НЕСОВМЕСТИМОЕ УСТРОЙСТВО */
+#deviceWarning{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:999;
+  background:#111318;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:25px;
+}
+
+.warning-content{max-width:400px}
+.warning-icon{font-size:65px}
+.warning-content h1{font-size:27px}
+
+.warning-content p{
+  color:var(--muted);
+  line-height:1.6;
+}
+
+.warning-logo{
+  color:var(--primary);
+  font-weight:bold;
+  margin-top:30px;
+}
+
+/* РАБОЧИЙ СТОЛ */
+.desktop{
+  display:none;
+  height:100vh;
+  position:relative;
+  background:
+    radial-gradient(ellipse at 70% 30%,#51417d 0%,transparent 48%),
+    radial-gradient(ellipse at 20% 80%,#273d6a 0%,transparent 50%),
+    linear-gradient(135deg,#171927,#111318);
+}
+
+.logo{
+  position:absolute;
+  top:25px;
+  left:28px;
+  font-size:23px;
+  font-weight:bold;
+  letter-spacing:1px;
+}
+
+.logo span{color:var(--primary)}
+
+.icons{
+  position:absolute;
+  top:90px;
+  left:20px;
+  display:grid;
+  gap:22px;
+}
+
+.app-icon{
+  width:80px;
+  text-align:center;
+  cursor:pointer;
+  font-size:13px;
+  padding:10px 4px;
+  border-radius:12px;
+}
+
+.app-icon:hover{background:#ffffff20}
+.app-icon div{font-size:32px;margin-bottom:8px}
+
+/* ПАНЕЛЬ ЗАДАЧ */
+.taskbar{
+  position:absolute;
+  bottom:12px;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(95%,650px);
+  height:65px;
+  border:1px solid #ffffff25;
+  border-radius:20px;
+  background:#24242bdc;
+  backdrop-filter:blur(25px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:13px;
+  padding:8px;
+}
+
+.task{
+  border:0;
+  background:transparent;
+  color:white;
+  font-size:27px;
+  cursor:pointer;
+  width:46px;
+  height:46px;
+  border-radius:13px;
+}
+
+.task:hover{background:#ffffff20}
+
+.start{
+  background:var(--primary);
+  color:#381e72;
+}
+
+.clock{
+  position:absolute;
+  right:20px;
+  bottom:28px;
+  text-align:right;
+  font-size:14px;
+}
+
+/* МЕНЮ ПУСК */
+#startMenu{
+  display:none;
+  position:absolute;
+  bottom:88px;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(90%,420px);
+  padding:24px;
+  border-radius:25px;
+  background:#25252ded;
+  border:1px solid #ffffff25;
+  backdrop-filter:blur(30px);
+  box-shadow:0 15px 60px #0008;
+  z-index:100;
+}
+
+#startMenu h2{margin-top:0}
+
+.start-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+
+.start-app{
+  border:0;
+  border-radius:15px;
+  padding:15px 5px;
+  color:white;
+  background:#ffffff0d;
+  cursor:pointer;
+  font-size:13px;
+}
+
+.start-app:hover{background:#ffffff25}
+.start-app div{font-size:27px;margin-bottom:8px}
+
+/* ПИТАНИЕ И БЛОКИРОВКА В ПУСКЕ */
+.start-system-actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:20px;
+  padding-top:15px;
+  border-top:1px solid #ffffff25;
+}
+
+.start-system-actions button{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  padding:13px 8px;
+  border:0;
+  border-radius:13px;
+  color:white;
+  background:#ffffff12;
+  cursor:pointer;
+  font-size:13px;
+}
+
+.start-system-actions button:hover{
+  background:#ffffff25;
+}
+
+/* ОКНА */
+.window{
+  display:none;
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:min(90%,500px);
+  min-height:250px;
+  background:#25252df2;
+  border:1px solid #ffffff30;
+  border-radius:22px;
+  backdrop-filter:blur(25px);
+  box-shadow:0 20px 70px #0009;
+  overflow:hidden;
+}
+
+.window-head{
+  height:55px;
+  padding:17px;
+  background:#ffffff0b;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-weight:bold;
+}
+
+.close{
+  background:#ffffff15;
+  color:white;
+  border:0;
+  border-radius:8px;
+  padding:7px 12px;
+  cursor:pointer;
+}
+
+.window-content{padding:24px}
+
+.setting{
+  background:#ffffff10;
+  border-radius:12px;
+  padding:15px;
+  margin:10px 0;
+}
+
+/* ЦЕНТР УВЕДОМЛЕНИЙ */
+.notification-center{
+  display:none;
+  position:absolute;
+  right:18px;
+  bottom:88px;
+  width:min(92%,360px);
+  max-height:70vh;
+  overflow:auto;
+  padding:18px;
+  border:1px solid #ffffff25;
+  border-radius:22px;
+  background:#25252df2;
+  backdrop-filter:blur(25px);
+  box-shadow:0 15px 60px #0009;
+  z-index:50;
+}
+
+.notification-center h2{
+  margin:0 0 14px;
+}
+
+.quick-settings{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:9px;
+  margin-bottom:16px;
+}
+
+.quick-setting{
+  border:1px solid #ffffff20;
+  border-radius:13px;
+  padding:12px;
+  color:var(--text);
+  background:#ffffff10;
+  cursor:pointer;
+  text-align:left;
+}
+
+.quick-setting.active{
+  color:#381e72;
+  background:var(--primary);
+}
+
+.notification-card{
+  padding:13px;
+  margin:9px 0;
+  border-radius:13px;
+  background:#ffffff10;
+  line-height:1.45;
+}
+
+.notification-card small{
+  color:var(--muted);
+}
+
+.notification-actions{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-top:12px;
+}
+
+.notification-actions button{
+  border:0;
+  border-radius:10px;
+  padding:8px 11px;
+  color:var(--text);
+  background:#ffffff18;
+  cursor:pointer;
+}
+
+/* ЭКРАН БЛОКИРОВКИ И ВЫКЛЮЧЕНИЯ */
+.lock-screen,
+.shutdown-screen{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:2000;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  text-align:center;
+  background:
+    radial-gradient(ellipse at 50% 35%,#51417d,transparent 55%),
+    linear-gradient(135deg,#171927,#090a10);
+}
+
+.lock-screen h1{
+  font-size:clamp(65px,12vw,110px);
+  margin:0;
+}
+
+.lock-screen p{
+  color:#d0bcff;
+  font-size:20px;
+}
+
+.lock-screen h2{margin-top:25px}
+
+.lock-screen button,
+.shutdown-screen button{
+  margin-top:25px;
+  padding:14px 28px;
+  border:0;
+  border-radius:14px;
+  background:#d0bcff;
+  color:#381e72;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.lock-screen button:hover,
+.shutdown-screen button:hover{
+  filter:brightness(1.12);
+}
+
+.shutdown-screen h1{font-size:36px}
+.shutdown-screen p{color:#aaa6b2}
+
+@media(max-width:700px){
+  .clock{
+    right:12px;
+    top:25px;
+    bottom:auto;
+  }
+
+  .taskbar{
+    gap:5px;
+    height:60px;
+  }
+
+  .task{width:42px}
+}
+</style>
+<link rel="stylesheet" href="./css/uchios-09.css?v=1.5.4">
+<link rel="stylesheet" href="./css/shells.css?v=1.5.4">
+</head>
+
+<body>
+
+<!-- ЭКРАН ЗАГРУЗКИ -->
+<div id="bootScreen">
+  <div class="boot-logo">Uchi <span>OS</span></div>
+  <div class="boot-subtitle">Подготавливаем систему...</div>
+  <div class="loader"><div class="loader-bar"></div></div>
+  <div class="boot-version">Uchi OS • Version 1.5.4</div>
+</div>
+
+<!-- ПРОВЕРКА УСТРОЙСТВА -->
+<div id="deviceWarning">
+  <div class="warning-content">
+    <div class="warning-icon">💻</div>
+    <h1>Устройство не поддерживается</h1>
+    <p>
+      Uchi OS предназначена для компьютеров.
+      Откройте систему на ПК или ноутбуке.
+    </p>
+    <div class="warning-logo">Uchi OS</div>
+  </div>
+</div>
+
+<!-- ЭКРАН БЛОКИРОВКИ -->
+<div class="lock-screen" id="lockScreen">
+  <h1 id="lockTime">00:00</h1>
+  <p id="lockDate">01.12.2026</p>
+  <h2>Uchi OS</h2>
+  <button onclick="unlockSystem()">🔓 Разблокировать</button>
+</div>
+
+<!-- ЭКРАН ВЫКЛЮЧЕНИЯ -->
+<div class="shutdown-screen" id="shutdownScreen">
+  <h1>⏻ Uchi OS</h1>
+  <p>Система выключена</p>
+  <button onclick="restartSystem()">Включить систему</button>
+</div>
+
+<!-- РАБОЧИЙ СТОЛ -->
+<div class="desktop" id="desktop">
+
+  <div class="logo">Uchi <span>OS</span></div>
+ <div class="icons">
+  <div class="app-icon" onclick="openApp('files')">
+    <div>📁</div>Файлы
+  </div>
+
+  <div class="app-icon" onclick="openApp('settings')">
+    <div>⚙️</div>Настройки
+  </div>
+
+  <div class="app-icon" onclick="openApp('about')">
+    <div>💻</div>О системе
+  </div>
+
+  <div class="app-icon" data-app="chatly" onclick="openApp('chatly')">
+    <div>💬</div>Chatly
+  </div>
+</div>
+
+  <!-- МЕНЮ ПУСК -->
+  <div id="startMenu">
+    <h2>Привет! 👋</h2>
+    <p style="color:var(--muted)">Приложения Uchi OS</p>
+
+    <div class="start-grid">
+      <button class="start-app" onclick="openApp('files')">
+        <div>📁</div>Файлы
+      </button>
+
+      <button class="start-app" onclick="openApp('settings')">
+        <div>⚙️</div>Настройки
+      </button>
+
+      <button class="start-app" onclick="openApp('about')">
+        <div>💻</div>О системе
+      </button>
+
+      <button class="start-app" data-app="chatly" onclick="openApp('chatly')">
+        <div>💬</div>Chatly
+      </button>
+    </div>
+
+    <!-- КНОПКИ СИСТЕМЫ -->
+    <div class="start-system-actions">
+      <button onclick="lockSystem()">
+        <span>🔒</span>
+        Заблокировать
+      </button>
+
+      <button onclick="shutdownSystem()">
+        <span>⏻</span>
+        Выключить
+      </button>
+    </div>
+  </div>
+
+  <!-- ЦЕНТР УВЕДОМЛЕНИЙ -->
+  <div class="notification-center" id="notificationCenter">
+    <h2>Уведомления</h2>
+
+    <div class="quick-settings">
+      <button class="quick-setting active"
+        onclick="toggleQuickSetting(this)">
+        📶 Wi-Fi
+      </button>
+
+      <button class="quick-setting active"
+        onclick="toggleQuickSetting(this)">
+        🔵 Bluetooth
+      </button>
+
+      <button class="quick-setting"
+        onclick="toggleQuickSetting(this)">
+        🌙 Не беспокоить
+      </button>
+
+      <button class="quick-setting"
+        onclick="toggleQuickSetting(this)">
+        ✈️ Авиарежим
+      </button>
+    </div>
+
+    <div id="notificationList">
+      <div class="notification-card">
+        <strong>Добро пожаловать в Uchi OS!</strong><br>
+        <small>Система готова к работе</small>
+      </div>
+    </div>
+
+    <div class="notification-actions">
+      <small style="color:var(--muted)">
+        Центр уведомлений
+      </small>
+
+      <button onclick="clearNotifications()">
+        Очистить
+      </button>
+    </div>
+  </div>
+
+  <!-- ПРИЛОЖЕНИЯ -->
+  <div class="window" id="files">
+    <div class="window-head">
+      📁 Файловый менеджер
+      <button class="close" onclick="closeApps()">✕</button>
+    </div>
+
+    <div class="window-content">
+      <h3>Мои файлы</h3>
+      <div class="setting">📂 Документы</div>
+      <div class="setting">🖼️ Изображения</div>
+      <div class="setting">🎵 Музыка</div>
+      <div class="setting">⬇️ Загрузки</div>
+      <p style="color:var(--muted)">
+        Демонстрационный файловый менеджер
+      </p>
+    </div>
+  </div>
+
+  <div class="window" id="settings">
+    <div class="window-head">
+      ⚙️ Настройки
+      <button class="close" onclick="closeApps()">✕</button>
+    </div>
+
+    <div class="window-content">
+      <h3>Персонализация</h3>
+      <div class="setting">🎨 Оформление Uchi OS</div>
+      <button class="start-app" onclick="changeTheme()">
+        🌙 Сменить фон
+      </button>
+      <div class="setting">Версия системы: <span id="systemVersion"></span></div>
+    </div>
+  </div>
+
+  <div class="window" id="about">
+    <div class="window-head">
+      💻 О системе
+      <button class="close" onclick="closeApps()">✕</button>
+    </div>
+
+    <div class="window-content">
+      <h1>Uchi OS</h1>
+      <p>Версия <span id="aboutSystemVersion"></span></p>
+      <p>Наша собственная тестовая система.</p>
+      <p style="color:var(--muted)">Created by Dimonix</p>
+    </div>
+  </div>
+
+  <!-- ЧАСЫ -->
+  <div class="clock">
+    <div id="time">00:00</div>
+    <div id="date">01.12.2026</div>
+  </div>
+
+  <!-- ПАНЕЛЬ ЗАДАЧ -->
+  <div class="taskbar">
+    <button class="task start" onclick="toggleStart()">⊞</button>
+    <button class="task" onclick="openApp('files')">📁</button>
+    <button class="task" onclick="openApp('settings')">⚙️</button>
+    <button class="task" onclick="openApp('about')">💻</button>
+    <button class="task"
+      onclick="toggleNotificationCenter()"
+      title="Уведомления">🔔</button>
+  </div>
+
+</div>
+
+<script>
+/* ПРОВЕРКА ПК */
+function isDesktop(){
+  const ua = navigator.userAgent || "";
+  const mobileUA = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua);
+
+  const wideScreen = window.innerWidth >= 700;
+
+  const desktopPointer =
+    window.matchMedia("(any-pointer: fine)").matches ||
+    window.matchMedia("(hover: hover)").matches;
+
+  return !mobileUA && wideScreen && desktopPointer;
+}
+
+/* ЗАПУСК */
+window.addEventListener("load",()=>{
+  setTimeout(()=>{
+    document.getElementById("bootScreen").style.display="none";
+
+    if(isDesktop()){
+      document.getElementById("desktop").style.display="block";
+      updateClock();
+      setInterval(updateClock,1000);
+    }else{
+      document.getElementById("deviceWarning").style.display="flex";
+    }
+  },2200);
+});
+
+/* ЧАСЫ */
+function updateClock(){
+  const now=new Date();
+
+  document.getElementById('time').textContent=
+    now.toLocaleTimeString('ru-RU',{
+      hour:'2-digit',
+      minute:'2-digit'
+    });
+
+  document.getElementById('date').textContent=
+    now.toLocaleDateString('ru-RU');
+}
+
+/* МЕНЮ ПУСК */
+function toggleStart(){
+  const menu=document.getElementById('startMenu');
+
+  menu.style.display=
+    menu.style.display==='block'?'none':'block';
+
+  document.getElementById("notificationCenter").style.display="none";
+}
+
+/* ПРИЛОЖЕНИЯ */
+function closeApps(){
+  document.querySelectorAll('.window').forEach(w=>{
+    w.style.display='none';
+  });
+
+  document.getElementById('startMenu').style.display='none';
+}
+
+function openApp(id){
+  document.getElementById("notificationCenter").style.display="none";
+
+  if(typeof UchiApps !== "undefined"){
+    UchiApps.launch(id);
+  }else{
+    console.error("Uchi OS: менеджер приложений не загружен");
+  }
+}
+
+/* ЦЕНТР УВЕДОМЛЕНИЙ */
+function toggleNotificationCenter(){
+  const panel=document.getElementById("notificationCenter");
+  const isOpen=panel.style.display==="block";
+
+  closeApps();
+  panel.style.display=isOpen?"none":"block";
+}
+
+function toggleQuickSetting(button){
+  button.classList.toggle("active");
+}
+
+function clearNotifications(){
+  document.getElementById("notificationList").innerHTML=
+    '<div class="notification-card"><small>Новых уведомлений нет</small></div>';
+}
+
+/* БЛОКИРОВКА */
+function lockSystem(){
+  closeApps();
+
+  document.getElementById("notificationCenter").style.display="none";
+
+  updateLockClock();
+
+  document.getElementById("lockScreen").style.display="flex";
+}
+
+function unlockSystem(){
+  document.getElementById("lockScreen").style.display="none";
+}
+
+function updateLockClock(){
+  const now=new Date();
+
+  document.getElementById("lockTime").textContent=
+    now.toLocaleTimeString("ru-RU",{
+      hour:"2-digit",
+      minute:"2-digit"
+    });
+
+  document.getElementById("lockDate").textContent=
+    now.toLocaleDateString("ru-RU",{
+      weekday:"long",
+      day:"numeric",
+      month:"long"
+    });
+}
+
+/* ВЫКЛЮЧЕНИЕ */
+function shutdownSystem(){
+  closeApps();
+
+  document.getElementById("notificationCenter").style.display="none";
+  document.getElementById("lockScreen").style.display="none";
+  document.getElementById("shutdownScreen").style.display="flex";
+}
+
+function restartSystem(){
+  location.reload();
+}
+
+/* ОБНОВЛЕНИЕ ЧАСОВ НА ЭКРАНЕ БЛОКИРОВКИ */
+setInterval(()=>{
+  if(document.getElementById("lockScreen")){
+    updateLockClock();
+  }
+},1000);
+
+/* КЛАВИША ESC */
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"){
+    const panel=document.getElementById("notificationCenter");
+
+    if(panel){
+      panel.style.display="none";
+    }
+  }
+});
+
+/* ОБОИ */
+let theme=0;
+
+function changeTheme(){
+  const backgrounds=[
+    'radial-gradient(ellipse at 70% 30%,#51417d,transparent 48%),linear-gradient(135deg,#171927,#111318)',
+    'radial-gradient(ellipse at 30% 30%,#276b82,transparent 50%),linear-gradient(135deg,#101d2b,#111318)',
+    'radial-gradient(ellipse at 70% 30%,#82415f,transparent 48%),linear-gradient(135deg,#291722,#111318)'
+  ];
+
+  theme=(theme+1)%backgrounds.length;
+
+  document.querySelector('.desktop').style.background=
+    backgrounds[theme];
+}
+</script>
+
+
+<script>
+/* Uchi OS 1.5.4 — automatic offline/cache update manager */
+(() => {
+  if (!("serviceWorker" in navigator)) return;
+
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  const reloadKey = "uchi-os-auto-update-reload";
+
+  // Clear the previous reload guard once the refreshed page is running.
+  if (hadController) {
+    try { sessionStorage.removeItem(reloadKey); } catch (_) {}
+  }
+
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController) return;
+
+    try {
+      if (sessionStorage.getItem(reloadKey) === "1") return;
+      sessionStorage.setItem(reloadKey, "1");
+    } catch (_) {}
+
+    window.location.reload();
+  });
+
+  window.addEventListener("load", async () => {
+    try {
+      const registration = await navigator.serviceWorker.register(
+        "./sw.js?v=1.5.4",
+        { scope: "./", updateViaCache: "none" }
+      );
+      await registration.update();
+    } catch (error) {
+      console.warn("Uchi OS: automatic updates are unavailable:", error);
+    }
+  }, { once: true });
+})();
+</script>
+
+</body>
+</html>
