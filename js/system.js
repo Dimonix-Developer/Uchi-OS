@@ -2,8 +2,8 @@
 const UchiOS = {
   name: "Uchi OS",
   version: "2.0.1",
-  versionLabel: "2.0.1",
-  channel: "stable",
+  versionLabel: "2.0.1 Beta",
+  channel: "beta",
   codename: "Next Horizon",
   status: "running",
   start() {
