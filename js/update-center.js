@@ -104,6 +104,7 @@ const UchiUpdateCenter = {
     const progress = content.querySelector("#uchiUpdateProgress");
     const confirmBox = content.querySelector("#uchiUpdateConfirm");
     const confirmSlider = content.querySelector("#uchiUpdateConfirmSlider");
+    this.checkAvailable(status);
 
     slider.addEventListener("input", () => {
       progress.style.width = slider.value + "%";
