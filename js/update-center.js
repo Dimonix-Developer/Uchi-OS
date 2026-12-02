@@ -1,175 +1,135 @@
 /* Uchi OS 1.5.4 — Update Center
-   GitHub Pages release checker.
-   The published root site is the install target: GitHub Pages serves
-   the files committed to the configured publishing branch/folder.
+   Two-stage swipe control restored: check, then confirm installation.
 */
-
 const UchiUpdateCenter = {
   currentVersion: UchiOS.version,
   manifestUrl: "./version.json",
-
   init() {
-    if (typeof UchiSettings === "undefined" ||
-        typeof UchiSettings.init !== "function") return;
-
+    if (typeof UchiSettings === "undefined" || typeof UchiSettings.init !== "function") return;
     const originalInit = UchiSettings.init.bind(UchiSettings);
-
-    UchiSettings.init = () => {
-      originalInit();
-      this.mount();
-    };
+    UchiSettings.init = () => { originalInit(); this.mount(); };
   },
-
   mount() {
     const content = document.querySelector("#settings .window-content");
     if (!content || document.getElementById("uchiUpdateCard")) return;
-
     content.insertAdjacentHTML("beforeend", `
       <hr>
       <section id="uchiUpdateCard" class="uchi-update-card">
-        <div class="uchi-update-heading">
-          <span class="uchi-update-icon">⬆️</span>
-          <div>
-            <h3>Центр обновлений</h3>
-            <small>Uchi OS • Системные обновления</small>
-          </div>
-        </div>
-
+        <div class="uchi-update-heading"><span class="uchi-update-icon">⬆️</span><div><h3>Центр обновлений</h3><small>Uchi OS • Системные обновления</small></div></div>
         <p>Установленная версия: <strong id="uchiInstalledVersion">${this.currentVersion}</strong></p>
-        <p id="uchiUpdateStatus" role="status" aria-live="polite">
-          Проверяем опубликованную версию...
-        </p>
+        <p id="uchiUpdateStatus" role="status" aria-live="polite">Проведи ползунок, чтобы проверить обновления.</p>
         <div id="uchiUpdateNotes"></div>
-
-        <div class="uchi-update-actions">
-          <button type="button" id="uchiCheckUpdate">🔎 Проверить обновления</button>
-          <button type="button" id="uchiInstallUpdate">🔄 Проверить и перезапустить</button>
+        <div class="uchi-slider-block" id="uchiCheckBlock">
+          <div class="uchi-slider-labels"><span>Проверить</span><strong>Провести →</strong></div>
+          <input id="uchiUpdateSlider" class="uchi-update-slider" type="range" min="0" max="100" value="0" aria-label="Провести для проверки обновлений">
+          <div class="uchi-progress-track"><div id="uchiCheckProgress" class="uchi-progress-fill"></div></div>
         </div>
-        <small class="uchi-update-footnote">
-          Новые файлы загружаются автоматически при запуске и обновлении страницы. Перезапуск вручную обычно не требуется.
-        </small>
-      </section>
-    `);
-
-    document.getElementById("uchiCheckUpdate")
-      .addEventListener("click", () => this.check());
-
-    document.getElementById("uchiInstallUpdate")
-      .addEventListener("click", () => this.install());
-
+        <div class="uchi-slider-block" id="uchiConfirmBlock" hidden>
+          <p>Проведи ещё раз, чтобы подтвердить установку.</p>
+          <div class="uchi-slider-labels"><span>Подтвердить</span><strong>Установить →</strong></div>
+          <input id="uchiUpdateConfirmSlider" class="uchi-update-slider" type="range" min="0" max="100" value="0" aria-label="Провести для подтверждения установки">
+          <div class="uchi-progress-track"><div id="uchiConfirmProgress" class="uchi-progress-fill"></div></div>
+        </div>
+        <small class="uchi-update-footnote">Проведи ползунок почти до конца и отпусти. Если отпустить раньше 95%, он вернётся в начало.</small>
+      </section>`);
     this.addStyles();
-    this.check();
+    const first = document.getElementById("uchiUpdateSlider");
+    first.addEventListener("input", () => this.updateProgress(first, "uchiCheckProgress"));
+    first.addEventListener("change", () => {
+      if (Number(first.value) >= 95) this.check();
+      else this.resetSlider(first, "uchiCheckProgress");
+    });
+    const second = document.getElementById("uchiUpdateConfirmSlider");
+    second.addEventListener("input", () => this.updateProgress(second, "uchiConfirmProgress"));
+    second.addEventListener("change", () => {
+      if (Number(second.value) >= 95) this.install();
+      else this.resetSlider(second, "uchiConfirmProgress");
+    });
   },
-
   addStyles() {
     if (document.getElementById("uchiUpdateStyles")) return;
-
     const style = document.createElement("style");
     style.id = "uchiUpdateStyles";
     style.textContent = `
-      .uchi-update-card{padding:18px;border:1px solid var(--border, #ffffff22);border-radius:18px;background:var(--surface, #202127)}
-      .uchi-update-heading{display:flex;align-items:center;gap:12px}
-      .uchi-update-heading h3{margin:0 0 4px}
-      .uchi-update-heading small,.uchi-update-footnote{color:var(--muted, #aaa6b2)}
-      .uchi-update-icon{font-size:30px}
-      .uchi-update-actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
-      .uchi-update-actions button{padding:11px 14px;border:1px solid var(--border, #ffffff22);border-radius:12px;background:var(--primary, #d0bcff);color:#21153f;cursor:pointer;font-weight:600}
-      .uchi-update-actions button:disabled{opacity:.55;cursor:wait}
-      .uchi-update-footnote{display:block;line-height:1.5}
-      #uchiUpdateStatus{line-height:1.5}
+      .uchi-update-card{padding:18px;border:1px solid var(--border,#ffffff22);border-radius:18px;background:var(--surface,#202127)}
+      .uchi-update-heading{display:flex;align-items:center;gap:12px}.uchi-update-heading h3{margin:0 0 4px}
+      .uchi-update-heading small,.uchi-update-footnote{color:var(--muted,#aaa6b2)}.uchi-update-icon{font-size:30px}
+      .uchi-update-footnote{display:block;line-height:1.5;margin-top:12px}#uchiUpdateStatus{line-height:1.5}
+      .uchi-slider-block{margin:18px 0;padding:14px;border-radius:15px;background:#ffffff0b}
+      .uchi-slider-block[hidden]{display:none}.uchi-slider-labels{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px;color:var(--muted,#aaa6b2);font-size:13px}
+      .uchi-slider-labels strong{color:var(--primary,#d0bcff)}
+      .uchi-update-slider{display:block;width:100%;height:28px;margin:0;accent-color:#d0bcff;cursor:grab;touch-action:pan-y}
+      .uchi-update-slider:active{cursor:grabbing}.uchi-progress-track{height:7px;overflow:hidden;border-radius:9px;background:#ffffff20;margin-top:8px}
+      .uchi-progress-fill{height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#9b83e8,#d0bcff);transition:width .08s linear}
     `;
     document.head.appendChild(style);
   },
-
+  updateProgress(input, id) {
+    document.getElementById(id).style.width = input.value + "%";
+  },
+  resetSlider(input, id) {
+    input.value = 0;
+    this.updateProgress(input, id);
+    const status = document.getElementById("uchiUpdateStatus");
+    if (status) status.textContent = "Нужно провести ползунок минимум на 95%. Попробуй ещё раз.";
+  },
   async getManifest() {
-    const response = await fetch(this.manifestUrl + "?t=" + Date.now(), {
-      cache: "no-store"
-    });
+    const response = await fetch(this.manifestUrl + "?t=" + Date.now(), {cache:"no-store"});
     if (!response.ok) throw new Error("Не удалось загрузить version.json");
-
     const data = await response.json();
-    if (!data || !/^\d+(\.\d+){1,2}$/.test(String(data.version || ""))) {
-      throw new Error("Некорректный номер версии");
-    }
+    if (!data || !/^\\d+(\\.\\d+){1,2}$/.test(String(data.version || ""))) throw new Error("Некорректный номер версии");
     return data;
   },
-
   async check() {
     const status = document.getElementById("uchiUpdateStatus");
     const notes = document.getElementById("uchiUpdateNotes");
-    const installed = document.getElementById("uchiInstalledVersion");
-    const button = document.getElementById("uchiCheckUpdate");
-
-    if (!status || !notes) return;
-
+    const first = document.getElementById("uchiUpdateSlider");
     status.textContent = "Проверяем опубликованную версию...";
     notes.textContent = "";
-    if (button) button.disabled = true;
-
+    first.disabled = true;
     try {
       const data = await this.getManifest();
-      if (installed) installed.textContent = this.currentVersion;
-
+      document.getElementById("uchiInstalledVersion").textContent = this.currentVersion;
       const comparison = this.compare(data.version, this.currentVersion);
-
       if (comparison > 0) {
         status.textContent = "✨ Доступно обновление Uchi OS " + data.version;
         notes.textContent = data.notes || data.release || "Доступна новая версия.";
+        document.getElementById("uchiConfirmBlock").hidden = false;
       } else if (comparison === 0) {
         status.textContent = "✅ Установлена последняя опубликованная версия.";
         notes.textContent = data.notes || "";
       } else {
-        status.textContent = "⚠️ На сайте опубликована версия " + data.version +
-          ", а эта сборка новее (" + this.currentVersion + ").";
+        status.textContent = "⚠️ Опубликованная версия " + data.version + " старее этой сборки (" + this.currentVersion + ").";
       }
     } catch (error) {
       status.textContent = "Не удалось проверить обновления. Проверь подключение и повтори попытку.";
       console.error("Uchi Update Center:", error);
     } finally {
-      if (button) button.disabled = false;
+      first.disabled = false;
+      first.value = 0;
+      this.updateProgress(first, "uchiCheckProgress");
     }
   },
-
-  compare(a, b) {
-    const first = String(a).split(".").map(Number);
-    const second = String(b).split(".").map(Number);
-
-    for (let i = 0; i < Math.max(first.length, second.length); i++) {
-      const x = first[i] || 0;
-      const y = second[i] || 0;
-      if (x > y) return 1;
-      if (x < y) return -1;
-    }
+  compare(a,b) {
+    const first=String(a).split(".").map(Number), second=String(b).split(".").map(Number);
+    for(let i=0;i<Math.max(first.length,second.length);i++){const x=first[i]||0,y=second[i]||0;if(x>y)return 1;if(x<y)return -1;}
     return 0;
   },
-
   async install() {
-    const status = document.getElementById("uchiUpdateStatus");
-    const button = document.getElementById("uchiInstallUpdate");
-    if (button) button.disabled = true;
-
+    const status=document.getElementById("uchiUpdateStatus"), second=document.getElementById("uchiUpdateConfirmSlider");
+    second.disabled=true;
     try {
-      const data = await this.getManifest();
-      if (this.compare(data.version, this.currentVersion) < 0) {
-        throw new Error("Опубликованная версия старее установленной.");
-      }
-
-      if (status) {
-        status.textContent = this.compare(data.version, this.currentVersion) > 0
-          ? "Обновление опубликовано. Загружаем свежую сборку Uchi OS..."
-          : "Обновление не требуется. Перезапускаем текущую сборку...";
-      }
-
-      const target = new URL(window.location.href);
-      target.searchParams.set("uchi-refresh", String(Date.now()));
-      target.searchParams.set("v", data.version);
+      const data=await this.getManifest();
+      if(this.compare(data.version,this.currentVersion)<=0) throw new Error("Нового обновления пока нет.");
+      status.textContent="Обновление подтверждено. Запускаем Uchi OS "+data.version+"...";
+      const target=new URL(window.location.href);
+      target.searchParams.set("uchi-refresh",String(Date.now()));
+      target.searchParams.set("v",data.version);
       window.location.replace(target.toString());
-    } catch (error) {
-      if (status) status.textContent =
-        "Не удалось запустить обновление: " + error.message;
-      if (button) button.disabled = false;
+    } catch(error) {
+      status.textContent="Не удалось запустить обновление: "+error.message;
+      second.disabled=false;second.value=0;this.updateProgress(second,"uchiConfirmProgress");
     }
   }
 };
-
 UchiUpdateCenter.init();
