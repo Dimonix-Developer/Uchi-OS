@@ -74,10 +74,10 @@ const UchiUpdateCenter = {
   updateProgress(input,id) { const bar=document.getElementById(id); if(bar) bar.style.width=input.value+"%"; },
   async getManifest() {
     const response=await fetch(this.manifestUrl+"?t="+Date.now(),{cache:"no-store"});
-    if(!response.ok) throw new Error("Не удалось загрузить список обновлений");
+    if(!response.ok) throw new Error("Сервер обновлений ответил HTTP "+response.status);
     const data=await response.json();
     const parts=String(data.version||"").split(".");
-    if(parts.length<2||parts.length>3||!parts.every(p=>/^\\d+$/.test(p))) throw new Error("Некорректный номер версии");
+    if(parts.length<2||parts.length>3||!parts.every(p=>/^\d+$/.test(p))) throw new Error("Некорректный номер версии");
     return data;
   },
   compare(a,b) {
@@ -97,7 +97,7 @@ const UchiUpdateCenter = {
       if(cmp>0){status.textContent="✨ Доступно обновление: "+release;notes.textContent=data.notes||"Новый выпуск готов.";document.getElementById("uchiConfirmBlock").hidden=false;}
       else if(cmp===0){status.textContent="✅ Установлена последняя версия — "+release+".";notes.textContent=data.notes||"";}
       else{status.textContent="ℹ️ Установленная сборка новее опубликованной ("+release+").";notes.textContent=data.notes||"";}
-    } catch(error) { status.textContent="Не удалось проверить обновления. Проверь подключение и повтори попытку."; console.error("Uchi Update Center:",error); }
+    } catch(error) { status.textContent="Ошибка проверки обновлений: "+(error && error.message ? error.message : "неизвестная ошибка")+". Интернет может работать — попробуй ещё раз."; console.error("Uchi Update Center:",error); }
     finally { this.checking=false; first.disabled=false; first.value=0; this.updateProgress(first,"uchiCheckProgress"); }
   },
   async install() {
