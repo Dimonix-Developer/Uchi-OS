@@ -1,8 +1,8 @@
-/* Uchi OS 1.5.3 — Core System */
+/* Uchi OS 1.5.4 — Core System */
 
 const UchiOS = {
   name: "Uchi OS",
-  version: "1.5.3",
+  version: "1.5.4",
   codename: "Unified Shell",
   status: "running",
 
