@@ -141,17 +141,21 @@ const UchiDesktop = {
     const startTop = rect.top;
 
     const move = e => {
-      win.style.left =
-        Math.max(0, Math.min(
-          startLeft + e.clientX - startX,
-          window.innerWidth - 100
-        )) + "px";
+      const width = win.offsetWidth;
+      const height = win.offsetHeight;
+      const margin = 8;
+      const nextLeft = startLeft + e.clientX - startX;
+      const nextTop = startTop + e.clientY - startY;
 
-      win.style.top =
-        Math.max(0, Math.min(
-          startTop + e.clientY - startY,
-          window.innerHeight - 80
-        )) + "px";
+      win.style.left = Math.max(
+        margin,
+        Math.min(nextLeft, window.innerWidth - width - margin)
+      ) + "px";
+
+      win.style.top = Math.max(
+        margin,
+        Math.min(nextTop, window.innerHeight - height - margin)
+      ) + "px";
     };
 
     const stop = () => {
