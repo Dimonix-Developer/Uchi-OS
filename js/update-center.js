@@ -1,10 +1,13 @@
 
-/* Uchi OS — Update Center */
+/* Uchi OS 1.5 — Update Center */
 
 const UchiUpdateCenter = {
   currentVersion: UchiOS.version,
 
   init() {
+    if (typeof UchiSettings === "undefined" ||
+        typeof UchiSettings.init !== "function") return;
+
     const originalInit = UchiSettings.init.bind(UchiSettings);
 
     UchiSettings.init = () => {
@@ -22,21 +25,30 @@ const UchiUpdateCenter = {
       <hr>
       <section id="uchiUpdateCard">
         <h3>⬆️ Центр обновлений</h3>
+
         <p>Текущая версия: <strong>${this.currentVersion}</strong></p>
-        <p id="uchiUpdateStatus">Проверяем обновления...</p>
+
+        <p id="uchiUpdateStatus">
+          Готов к проверке обновлений.
+        </p>
 
         <div id="uchiUpdateNotes"></div>
 
         <button id="uchiCheckUpdate">
           🔎 Проверить обновления
         </button>
+
+        <button id="uchiInstallUpdate">
+          ⬇️ Установить обновление
+        </button>
       </section>
     `);
 
-    content.querySelector("#uchiCheckUpdate").addEventListener(
-      "click",
-      () => this.check()
-    );
+    document.getElementById("uchiCheckUpdate")
+      .addEventListener("click", () => this.check());
+
+    document.getElementById("uchiInstallUpdate")
+      .addEventListener("click", () => this.install());
 
     this.check();
   },
@@ -45,10 +57,13 @@ const UchiUpdateCenter = {
     const status = document.getElementById("uchiUpdateStatus");
     const notes = document.getElementById("uchiUpdateNotes");
 
+    if (!status || !notes) return;
+
     status.textContent = "Проверяем доступные версии...";
+    notes.textContent = "";
 
     try {
-      const response = await fetch("./version.json?time=" + Date.now(), {
+      const response = await fetch("./version.json?t=" + Date.now(), {
         cache: "no-store"
       });
 
@@ -57,20 +72,17 @@ const UchiUpdateCenter = {
       const data = await response.json();
 
       if (this.compare(data.version, this.currentVersion) > 0) {
-        status.textContent = "✨ Доступно обновление Uchi OS " + data.version;
+        status.textContent =
+          "✨ Доступна версия Uchi OS " + data.version;
+
         notes.textContent = data.notes || data.release || "";
-
-        const installButton = document.createElement("button");
-        installButton.textContent = "Установить обновление";
-        installButton.onclick = () => this.install(data.version);
-
-        notes.appendChild(installButton);
       } else {
-        status.textContent = "✅ У тебя установлена последняя версия.";
-        notes.textContent = "";
+        status.textContent =
+          "✅ У тебя установлена последняя опубликованная версия.";
       }
     } catch (error) {
-      status.textContent = "Не удалось проверить обновления. Попробуй позже.";
+      status.textContent =
+        "Не удалось проверить обновления. Попробуй позже.";
     }
   },
 
@@ -89,10 +101,16 @@ const UchiUpdateCenter = {
     return 0;
   },
 
-  install(version) {
+  install() {
+    const status = document.getElementById("uchiUpdateStatus");
+
+    if (status) {
+      status.textContent =
+        "Перезапускаем Uchi OS и загружаем свежую страницу...";
+    }
+
     const target = new URL(window.location.href);
-    target.searchParams.set("uchi-update", version);
-    target.searchParams.set("refresh", Date.now());
+    target.searchParams.set("uchi-refresh", Date.now());
 
     window.location.replace(target.toString());
   }
