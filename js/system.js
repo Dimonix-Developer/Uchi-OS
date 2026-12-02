@@ -2,7 +2,7 @@
 
 const UchiOS = {
   name: "Uchi OS",
-  version: "1.5.0",
+  version: "1.5.1",
   codename: "Unified Shell",
   status: "running",
 
