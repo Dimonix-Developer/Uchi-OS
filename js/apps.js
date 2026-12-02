@@ -1714,7 +1714,20 @@ if (
 
 document.addEventListener("DOMContentLoaded", () => {
   UchiSettings.loadWallpaper();
-  UchiStore.init();
 
-  console.log("Uchi OS 0.8 — Apps loaded!");
+  // Arrange the icons already present in index.html and enable dragging.
+  const desktopIcons = document.querySelector(".icons");
+  if (desktopIcons) {
+    desktopIcons.querySelectorAll(".app-icon").forEach(icon => {
+      if (!icon.dataset.app) return;
+      UchiWindow.placeDesktopIcon(icon, desktopIcons);
+      if (icon.dataset.dragReady !== "true") {
+        UchiWindow.enableDesktopIconDragging(icon, desktopIcons);
+        icon.dataset.dragReady = "true";
+      }
+    });
+  }
+
+  UchiStore.init();
+  console.log("Uchi OS 2.0.1 — Apps loaded!");
 });
