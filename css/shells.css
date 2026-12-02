@@ -1,0 +1,78 @@
+/* Uchi OS 1.5 — Shell themes */
+
+/* WINDOWS 11 */
+body[data-shell="windows"] {
+  --primary: #8ab4ff;
+}
+
+body[data-shell="windows"] .taskbar {
+  left: 50%;
+  border-radius: 18px;
+  background: rgba(25, 35, 55, .88);
+}
+
+body[data-shell="windows"] #startMenu {
+  left: 50%;
+  border-radius: 22px;
+}
+
+/* CHROMEOS */
+body[data-shell="chromeos"] {
+  --primary: #8ab4f8;
+}
+
+body[data-shell="chromeos"] .taskbar {
+  left: 50%;
+  bottom: 8px;
+  width: min(96%, 850px);
+  height: 62px;
+  border-radius: 18px;
+  background: rgba(32, 39, 52, .94);
+}
+
+body[data-shell="chromeos"] #startMenu {
+  left: 50%;
+  bottom: 82px;
+  width: min(92%, 520px);
+  border-radius: 24px;
+}
+
+body[data-shell="chromeos"] .desktop {
+  background:
+    radial-gradient(ellipse at 70% 20%, #527eae, transparent 48%),
+    linear-gradient(135deg, #263d5b, #101c30);
+}
+
+/* MACOS */
+body[data-shell="macos"] {
+  --primary: #8ebcff;
+}
+
+body[data-shell="macos"] .taskbar {
+  left: 50%;
+  bottom: 12px;
+  width: min(94%, 720px);
+  height: 72px;
+  border-radius: 22px;
+  background: rgba(35, 38, 48, .72);
+  backdrop-filter: blur(35px);
+}
+
+body[data-shell="macos"] .task {
+  border-radius: 17px;
+}
+
+body[data-shell="macos"] #startMenu {
+  left: auto;
+  right: 18px;
+  bottom: 100px;
+  transform: none;
+  border-radius: 20px;
+}
+
+/* Общие переходы */
+body[data-shell] .taskbar,
+body[data-shell] #startMenu,
+body[data-shell] .window {
+  transition: background .25s ease, border-radius .25s ease;
+}
