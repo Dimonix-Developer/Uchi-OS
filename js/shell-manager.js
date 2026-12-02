@@ -1,5 +1,4 @@
-
-// Uchi OS 1.5 — Shell Manager
+// Uchi OS 1.5.3 — Stable Shell Manager
 
 const UchiShellManager = {
   current: localStorage.getItem("uchi-shell") || "windows",
@@ -11,6 +10,7 @@ const UchiShellManager = {
   },
 
   originalLayout: null,
+  clockPlaceholder: null,
 
   init() {
     this.saveOriginalLayout();
@@ -28,24 +28,27 @@ const UchiShellManager = {
   },
 
   saveOriginalLayout() {
+    if (this.originalLayout) return;
+
     const taskbar = document.querySelector(".taskbar");
     const desktop = document.querySelector(".desktop");
+    const clock = desktop?.querySelector(".clock");
 
-    if (!taskbar || !desktop || this.originalLayout) return;
+    if (!taskbar || !desktop || !clock) return;
 
     this.originalLayout = {
       taskbar: [...taskbar.childNodes],
-      clockParent: desktop.querySelector(".clock")?.parentNode,
-      clockNext: desktop.querySelector(".clock")?.nextSibling
+      clock,
+      desktop
     };
   },
 
   restoreOriginalLayout() {
     const taskbar = document.querySelector(".taskbar");
-    const desktop = document.querySelector(".desktop");
+    if (!taskbar || !this.originalLayout) return;
 
-    if (!taskbar || !desktop || !this.originalLayout) return;
-
+    // First unwrap every shelf zone so the original task buttons
+    // are moved back into the taskbar before it is restored.
     taskbar.querySelectorAll(
       ".shelf-left, .shelf-center, .shelf-right"
     ).forEach(zone => {
@@ -55,16 +58,19 @@ const UchiShellManager = {
       zone.remove();
     });
 
+    // Restore the exact original taskbar children and their order.
     taskbar.replaceChildren(...this.originalLayout.taskbar);
 
-    const clock = desktop.querySelector(".clock");
-    if (clock && this.originalLayout.clockParent) {
-      this.originalLayout.clockParent.insertBefore(
-        clock,
-        this.originalLayout.clockNext
+    // Restore the clock to its exact original DOM position.
+    if (this.clockPlaceholder?.parentNode) {
+      this.clockPlaceholder.parentNode.insertBefore(
+        this.originalLayout.clock,
+        this.clockPlaceholder
       );
+      this.clockPlaceholder.remove();
     }
 
+    this.clockPlaceholder = null;
     delete taskbar.dataset.shelfBuilt;
   },
 
@@ -79,6 +85,12 @@ const UchiShellManager = {
     const clock = desktop.querySelector(".clock");
 
     if (!start || buttons.length < 4 || !clock) return;
+
+    // Keep a permanent marker where the clock originally lived.
+    if (!this.clockPlaceholder) {
+      this.clockPlaceholder = document.createComment("uchi-clock-home");
+      clock.parentNode.insertBefore(this.clockPlaceholder, clock);
+    }
 
     const left = document.createElement("div");
     left.className = "shelf-left";
@@ -120,8 +132,7 @@ const UchiShellManager = {
     const status = document.getElementById("uchiShellStatus");
 
     if (status) {
-      status.textContent =
-        "Активная оболочка: " + this.shells[shell];
+      status.textContent = "Активная оболочка: " + this.shells[shell];
     }
 
     document.querySelectorAll("[data-shell-choice]").forEach(button => {
@@ -133,9 +144,7 @@ const UchiShellManager = {
   },
 
   mount() {
-    const content = document.querySelector(
-      "#settings .window-content"
-    );
+    const content = document.querySelector("#settings .window-content");
 
     if (!content || document.getElementById("uchiShellCard")) return;
 
