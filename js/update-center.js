@@ -145,7 +145,30 @@ const UchiUpdateCenter = {
       }, 1200);
     });
   },
+async checkAvailable(status) {
+  try {
+    const response = await fetch("./version.json?check=" + Date.now(), {
+      cache: "no-store"
+    });
 
+    if (!response.ok) throw new Error("Version check failed");
+
+    const data = await response.json();
+    const latestVersion = String(data.version);
+
+    if (this.compareVersions(latestVersion, this.currentVersion) > 0) {
+      status.textContent =
+        "✨ Доступно обновление " + latestVersion +
+        ". Проведи ползунок, чтобы начать проверку и подготовку.";
+    } else {
+      status.textContent =
+        "✅ Установлена последняя версия " + this.currentVersion;
+    }
+  } catch (error) {
+    status.textContent =
+      "Не удалось автоматически проверить обновления. Можно проверить вручную.";
+  }
+},
   resetSlider(slider, progress) {
     slider.value = 0;
     progress.style.width = "0";
