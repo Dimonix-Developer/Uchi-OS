@@ -6,7 +6,8 @@
     { version: "1.5.4", title: "Uchi OS 1.5.4", path: "/Uchi-OS/versions/1.5.4/" },
     { version: "0.9.0", title: "Uchi OS 0.9.0", path: "/Uchi-OS/versions/0.9.0/" }
   ];
-  const currentVersion = "1.5.5";
+  const path = window.location.pathname;
+  const currentVersion = path.includes("/versions/0.9.0") ? "0.9.0" : path.includes("/versions/1.5.4") ? "1.5.4" : "1.5.5";
   let taps = 0;
   let resetTimer = null;
 
