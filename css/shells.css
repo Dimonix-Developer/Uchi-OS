@@ -279,3 +279,137 @@ body[data-shell="chromeos"] .shelf-right .task {
     height: 42px;
   }
 }
+
+/* Uchi OS — VK-inspired rounded icon interface refresh */
+body:not([data-shell="chromeos"]) .app-icon {
+  width:104px;padding:10px 6px 12px;border:1px solid transparent;
+  border-radius:24px;background:transparent;
+  transition:background .2s,border-color .2s,transform .2s;
+}
+body:not([data-shell="chromeos"]) .app-icon:hover {
+  background:#ffffff12;border-color:#ffffff20;transform:translateY(-2px);
+}
+body:not([data-shell="chromeos"]) .app-icon>div {
+  display:grid;place-items:center;width:64px;height:64px;margin:0 auto 9px;
+  border:1px solid #ffffff28;border-radius:21px;
+  background:linear-gradient(145deg,#ffffff2b,#ffffff0b);
+  box-shadow:inset 0 1px #ffffff20,0 8px 20px #0003;font-size:32px;filter:none;
+}
+body:not([data-shell="chromeos"]) .app-icon[data-app="chatly"]>div,
+body:not([data-shell="chromeos"]) .start-app[data-app="chatly"]>div {
+  background:linear-gradient(145deg,#c8b3ff,#8b70e8);
+  border-color:#e0d5ff88;box-shadow:inset 0 1px #ffffff80,0 8px 24px #8b70e844;
+}
+body:not([data-shell="chromeos"]) .taskbar {
+  height:76px;width:min(94%,790px);padding:10px 14px;gap:9px;
+  border:1px solid #ffffff30;border-radius:28px;
+  background:#1a1b26c9;backdrop-filter:blur(38px) saturate(160%);
+  box-shadow:0 18px 55px #0006,inset 0 1px #ffffff18;
+}
+body:not([data-shell="chromeos"]) .task {
+  width:50px;height:50px;border:1px solid transparent;border-radius:18px;
+  background:#ffffff10;font-size:25px;
+  transition:background .18s,transform .18s,border-color .18s;
+}
+body:not([data-shell="chromeos"]) .task:hover {background:#ffffff24;border-color:#ffffff20}
+body:not([data-shell="chromeos"]) .task.start {
+  border-radius:18px;background:linear-gradient(145deg,#d9caff,#a88cf4);
+  color:#28164f;box-shadow:0 5px 22px #a88cf444,inset 0 1px #ffffffa0;
+}
+body:not([data-shell="chromeos"]) #startMenu {
+  width:min(92%,540px);padding:26px;border:1px solid #ffffff2b;border-radius:32px;
+  background:#1e1f2bed;backdrop-filter:blur(38px) saturate(160%);
+  box-shadow:0 28px 95px #0008,inset 0 1px #ffffff14;
+}
+body:not([data-shell="chromeos"]) #startMenu h2 {font-size:25px;letter-spacing:-.7px}
+body:not([data-shell="chromeos"]) .start-grid {
+  grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;
+}
+body:not([data-shell="chromeos"]) .start-app {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  min-width:0;min-height:112px;padding:12px 6px;
+  border:1px solid #ffffff14;border-radius:23px;background:#ffffff0e;color:var(--text);
+  transition:background .2s,border-color .2s,transform .2s;
+}
+body:not([data-shell="chromeos"]) .start-app:hover {
+  background:#bea6ff26;border-color:#bea6ff4d;transform:translateY(-2px);
+}
+body:not([data-shell="chromeos"]) .start-app>div {
+  display:grid;place-items:center;width:55px;height:55px;margin:0;
+  border:1px solid #ffffff20;border-radius:18px;
+  background:linear-gradient(145deg,#ffffff29,#ffffff0b);
+  box-shadow:inset 0 1px #ffffff19;font-size:29px;
+}
+body:not([data-shell="chromeos"]) .window {
+  border:1px solid #ffffff2e;border-radius:28px;background:#1d1e2af0;
+  backdrop-filter:blur(38px) saturate(150%);
+  box-shadow:0 30px 100px #0008,inset 0 1px #ffffff14;
+}
+body:not([data-shell="chromeos"]) .window-head {
+  min-height:62px;padding:16px 20px;border-bottom:1px solid #ffffff17;
+  background:#ffffff0b;
+}
+body:not([data-shell="chromeos"]) .close {
+  border:1px solid #ffffff19;border-radius:12px;background:#ffffff17;
+}
+body:not([data-shell="chromeos"]) .close:hover {background:#e85d6a}
+body:not([data-shell="chromeos"]) .setting {
+  border:1px solid #ffffff17;border-radius:20px;background:#ffffff0e;
+}
+body:not([data-shell="chromeos"]) .notification-center {
+  border:1px solid #ffffff2b;border-radius:28px;background:#1d1e2af0;
+  backdrop-filter:blur(38px) saturate(150%);
+  box-shadow:0 24px 80px #0008,inset 0 1px #ffffff12;
+}
+body:not([data-shell="chromeos"]) .quick-setting {
+  min-height:70px;border:1px solid #ffffff1a;border-radius:20px;background:#ffffff10;
+}
+body:not([data-shell="chromeos"]) .quick-setting.active {
+  border-color:#d0bcff55;background:linear-gradient(145deg,#d8caff,#b59af5);color:#2b1855;
+}
+body:not([data-shell="chromeos"]) .notification-card {
+  border:1px solid #ffffff17;border-radius:20px;background:#ffffff0e;
+}
+body:not([data-shell="chromeos"]) .clock {
+  padding:10px 14px;border:1px solid #ffffff21;border-radius:18px;
+  background:#1c1d29a6;backdrop-filter:blur(20px);box-shadow:0 8px 25px #0002;
+}
+
+/* Keep the light ChromeOS shell light while giving its icons the same squircle style. */
+body[data-shell="chromeos"] .app-icon {width:104px;padding:10px 6px 12px;border-radius:24px}
+body[data-shell="chromeos"] .app-icon>div {
+  display:grid;place-items:center;width:64px;height:64px;margin:0 auto 9px;
+  border:1px solid #ffffffa8;border-radius:21px;
+  background:linear-gradient(145deg,#fff,#e5edfb);box-shadow:0 6px 18px #31527a20;
+  font-size:32px;filter:none;
+}
+body[data-shell="chromeos"] .app-icon[data-app="chatly"]>div,
+body[data-shell="chromeos"] .start-app[data-app="chatly"]>div {
+  background:linear-gradient(145deg,#d8caff,#b9a2ff);
+}
+body[data-shell="chromeos"] .start-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+body[data-shell="chromeos"] .start-app {min-height:112px;border-radius:22px}
+body[data-shell="chromeos"] .start-app>div {
+  display:grid;place-items:center;width:55px;height:55px;margin:0 auto 7px;
+  border-radius:18px;background:linear-gradient(145deg,#fff,#dfe9f8);
+  box-shadow:0 5px 14px #31527a18;font-size:29px;
+}
+body[data-shell="chromeos"] .window {border-radius:26px}
+body[data-shell="chromeos"] .window-head {min-height:60px;border-bottom:1px solid #dadce0}
+body[data-shell="chromeos"] .setting {border:1px solid #dadce0;border-radius:19px}
+body[data-shell="chromeos"] .notification-center {border-radius:26px}
+body[data-shell="chromeos"] .quick-setting {min-height:70px;border-radius:19px}
+body[data-shell="chromeos"] .notification-card {border:1px solid #dadce0;border-radius:19px}
+
+@media(max-width:700px) {
+  body:not([data-shell="chromeos"]) .taskbar {height:66px;border-radius:24px;padding:7px;gap:4px}
+  body:not([data-shell="chromeos"]) .task {width:43px;height:46px;border-radius:16px}
+  body:not([data-shell="chromeos"]) .start-grid,
+  body[data-shell="chromeos"] .start-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  body:not([data-shell="chromeos"]) #startMenu {padding:20px;border-radius:27px}
+  body:not([data-shell="chromeos"]) .start-app,
+  body[data-shell="chromeos"] .start-app {min-height:100px;border-radius:20px}
+}
+@media(prefers-reduced-motion:reduce) {
+  body .app-icon,body .task,body .start-app {transition:none!important}
+}
