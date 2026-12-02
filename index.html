@@ -6,16 +6,17 @@
 <meta name="theme-color" content="#111318">
 <title>Uchi OS</title>
 
-<link rel="stylesheet" href="./css/system.css?v=1.5.5-beta">
+<link rel="stylesheet" href="./css/system.css?v=2.0.1">
 
-<script src="./js/system.js?v=1.5.5-beta" defer></script>
+<script src="./js/system.js?v=2.0.1" defer></script>
+<script src="./js/startup-update.js?v=2.0.1" defer></script>
 <script src="./js/rollback-menu.js?v=1.0" defer></script>
-<script src="./js/desktop.js?v=1.5.5-beta" defer></script>
-<script src="./js/apps.js?v=1.5.5-beta" defer></script>
-<script src="./js/update-center.js?v=settings-cleanup-1" defer></script>
-<script src="./js/shell-manager.js?v=1.5.5-beta" defer></script>
-<script src="./js/minecraft.js?v=1.5.5-beta" defer></script>
-<script src="./js/chatly.js?v=1.5.5-beta" defer></script>
+<script src="./js/desktop.js?v=2.0.1" defer></script>
+<script src="./js/apps.js?v=2.0.1" defer></script>
+<script src="./js/update-center.js?v=2.0.1" defer></script>
+<script src="./js/shell-manager.js?v=2.0.1" defer></script>
+<script src="./js/minecraft.js?v=2.0.1" defer></script>
+<script src="./js/chatly.js?v=2.0.1" defer></script>
 
 <style>
 :root{
@@ -460,8 +461,8 @@ body{
 .uchi-beta-mark{display:inline-block;vertical-align:middle;margin-left:7px;padding:4px 8px;border:1px solid #d0bcff66;border-radius:999px;background:#d0bcff20;color:#d0bcff;font-size:10px;letter-spacing:1px}
 .uchi-beta-about{padding:10px 12px;border:1px solid #e8b65b66;border-radius:12px;background:#e8b65b12;color:#f2d69d!important;font-size:13px;line-height:1.5}
 </style>
-<link rel="stylesheet" href="./css/uchios-09.css?v=1.5.5-beta">
-<link rel="stylesheet" href="./css/shells.css?v=1.5.5-beta">
+<link rel="stylesheet" href="./css/uchios-09.css?v=2.0.1">
+<link rel="stylesheet" href="./css/shells.css?v=2.0.1">
 
 <style id="uchi-vk-ui-final">
 /* Uchi OS refreshed rounded interface — final cascade layer */
@@ -511,7 +512,7 @@ body[data-shell="chromeos"] .notification-center { border-radius:28px!important;
   <div class="boot-logo">Uchi <span>OS</span></div>
   <div class="boot-subtitle">Подготавливаем систему...</div>
   <div class="loader"><div class="loader-bar"></div></div>
-  <div class="boot-version">Uchi OS • Version 1.5.5 Beta</div>
+  <div class="boot-version">Uchi OS • Version 2.0.1</div>
 </div>
 
 <!-- ПРОВЕРКА УСТРОЙСТВА -->
@@ -545,7 +546,7 @@ body[data-shell="chromeos"] .notification-center { border-radius:28px!important;
 <!-- РАБОЧИЙ СТОЛ -->
 <div class="desktop" id="desktop">
 
-  <div class="logo">Uchi <span>OS</span> <small class="uchi-beta-mark">BETA</small></div>
+  <div class="logo">Uchi <span>OS</span> </div>
  <div class="icons">
   <div class="app-icon" onclick="openApp('files')">
     <div>📁</div>Файлы
@@ -689,7 +690,7 @@ body[data-shell="chromeos"] .notification-center { border-radius:28px!important;
     <div class="window-content">
       <h1>Uchi OS</h1>
       <p>Версия <span id="aboutSystemVersion"></span></p>
-      <p class="uchi-beta-about">⚠️ Бета-версия: возможны лаги и нестабильная работа.</p>
+      <p class="uchi-beta-about" style="border-color:#48c78e55;background:#48c78e12;color:#9be7bd!important">Стабильный выпуск Uchi OS 2.0.1.</p>
       <p>Наша собственная тестовая система.</p>
       <p style="color:var(--muted)">Created by Dimonix</p>
     </div>
@@ -887,7 +888,7 @@ function changeTheme(){
 
 
 <script>
-/* Uchi OS 1.5.5 Beta — automatic offline/cache update manager */
+/* Uchi OS 2.0.1 — automatic offline/cache update manager */
 (() => {
   if (!("serviceWorker" in navigator)) return;
 
@@ -913,7 +914,7 @@ function changeTheme(){
   window.addEventListener("load", async () => {
     try {
       const registration = await navigator.serviceWorker.register(
-        "./sw.js?v=1.5.5-beta",
+        "./sw.js?v=2.0.1",
         { scope: "./", updateViaCache: "none" }
       );
       await registration.update();
