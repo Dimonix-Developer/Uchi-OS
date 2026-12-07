@@ -1,4 +1,4 @@
-/* Uchi OS 2.0.1 — sign-in/startup update notice */
+/* Uchi OS 2.0.3 — sign-in/startup update notice */
 (() => {
   const MANIFEST = "/Uchi-OS/version.json";
   const CURRENT = String(typeof UchiOS !== "undefined" ? UchiOS.version : (document.getElementById("systemVersion")?.textContent || "0.0.0"));
@@ -14,7 +14,7 @@
     overlay.style.cssText="position:fixed;inset:0;z-index:2500;display:flex;align-items:center;justify-content:center;padding:20px;background:#080912b8;backdrop-filter:blur(12px)";
     overlay.innerHTML=`
       <section role="dialog" aria-modal="true" aria-labelledby="uchiStartupTitle" style="width:min(440px,100%);padding:26px;border:1px solid #ffffff30;border-radius:26px;background:#20212df5;color:#f5f2ff;box-shadow:0 25px 90px #0009;font-family:Arial,sans-serif">
-        <div style="font-size:36px">🚀</div><h2 id="uchiStartupTitle" style="margin:12px 0 8px">Доступно обновление 2.0.1 Beta</h2>
+        <div style="font-size:36px">🚀</div><h2 id="uchiStartupTitle" style="margin:12px 0 8px">Доступно обновление 2.0.3 Beta</h2>
         <p style="color:#c6c1d2;line-height:1.55">Для Uchi OS доступна тестовая Beta-версия. Возможны ошибки и нестабильная работа. Обновляйся только если хочешь участвовать в тестировании.</p>
         <div style="padding:12px;border-radius:14px;background:#ffffff0d;color:#d7d0e7;font-size:13px;line-height:1.5">${String(data.notes||"Новый выпуск Uchi OS.").replace(/[<>]/g,"")}</div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
