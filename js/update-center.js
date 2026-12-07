@@ -1,4 +1,4 @@
-/* Uchi OS 2.0.1 — universal update center */
+/* Uchi OS 2.0.3 — universal update center */
 const UchiUpdateCenter = {
   currentVersion: String(UchiOS.version),
   currentVersionLabel: String(UchiOS.versionLabel || UchiOS.version),
