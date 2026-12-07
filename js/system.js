@@ -1,8 +1,8 @@
-/* Uchi OS 2.0.1 — Core System */
+/* Uchi OS 2.0.3 — Core System */
 const UchiOS = {
   name: "Uchi OS",
-  version: "2.0.1",
-  versionLabel: "2.0.1 Beta",
+  version: "2.0.3",
+  versionLabel: "2.0.3 Beta",
   channel: "beta",
   codename: "Next Horizon",
   status: "running",
