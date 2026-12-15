@@ -1154,10 +1154,15 @@ const UchiStore = {
 const UchiStoreGames = {
   frame: null,
   cleanup: null,
+  splashTimer: null,
   running: false,
 
   stop() {
     this.running = false;
+    if (this.splashTimer) {
+      clearTimeout(this.splashTimer);
+      this.splashTimer = null;
+    }
 
     if (this.frame) {
       cancelAnimationFrame(this.frame);
@@ -1205,14 +1210,65 @@ const UchiStoreGames = {
     };
 
     content.style.cssText =
-      "padding:12px;overflow:auto;background:#111522;color:white";
+      "padding:0;overflow:hidden;background:#080d1b;color:white";
 
     UchiWindow.open("uchiGameWindow");
 
-    if (id === "pixel-runner") this.pixelRunner(content);
-    if (id === "cube-explorer") this.cubeExplorer(content);
-    if (id === "space-adventure") this.spaceAdventure(content);
-    if (id === "speed-racer") this.speedRacer(content);
+    // Shared animated intro shown before every Uchi Store game.
+    content.innerHTML = `
+      <section class="uchi-game-splash" aria-label="Заставка игры">
+        <div class="uchi-splash-orbit uchi-orbit-one"></div>
+        <div class="uchi-splash-orbit uchi-orbit-two"></div>
+        <div class="uchi-splash-stars"></div>
+        <div class="uchi-splash-content">
+          <div class="uchi-splash-brand">UCHI <span>GAMES</span></div>
+          <div class="uchi-splash-icon">${game.icon}</div>
+          <h1>${game.name}</h1>
+          <p>ПРИГОТОВЬСЯ К ИГРЕ</p>
+          <div class="uchi-splash-progress"><i></i></div>
+          <small>Загрузка игры…</small>
+        </div>
+      </section>
+      <style>
+        .uchi-game-splash {
+          position:relative; isolation:isolate; display:grid; place-items:center;
+          min-height:390px; height:100%; overflow:hidden; border-radius:14px;
+          background:radial-gradient(ellipse at 50% 45%,#27376b 0%,#111b39 42%,#070b18 100%);
+          font-family:Arial,sans-serif; text-align:center;
+        }
+        .uchi-splash-content { position:relative; z-index:2; padding:32px 16px; animation:uchiSplashEnter .8s cubic-bezier(.2,.8,.2,1) both; }
+        .uchi-splash-brand { font-size:13px; font-weight:900; letter-spacing:7px; color:#e7eaff; opacity:.9; }
+        .uchi-splash-brand span { color:#b9a2ff; }
+        .uchi-splash-icon { font-size:76px; line-height:1.2; margin:22px 0 8px; filter:drop-shadow(0 0 22px #a88affaa); animation:uchiIconFloat 2s ease-in-out infinite; }
+        .uchi-splash-content h1 { margin:8px 0; color:white; font-size:clamp(25px,5vw,42px); letter-spacing:1px; text-shadow:0 4px 24px #a78bfa66; }
+        .uchi-splash-content p { color:#b9c5ed; font-size:11px; font-weight:700; letter-spacing:4px; margin:14px 0 25px; }
+        .uchi-splash-progress { width:min(230px,65vw); height:5px; margin:0 auto 12px; overflow:hidden; border-radius:9px; background:#ffffff20; }
+        .uchi-splash-progress i { display:block; width:35%; height:100%; border-radius:9px; background:linear-gradient(90deg,#8b7cff,#62e5db); animation:uchiSplashLoad 2.25s ease-in-out forwards; box-shadow:0 0 14px #9b8cff; }
+        .uchi-splash-content small { color:#aab5d7; font-size:11px; letter-spacing:1px; }
+        .uchi-splash-orbit { position:absolute; z-index:1; width:280px; height:280px; border:1px solid #a99aff25; border-radius:50%; animation:uchiOrbit 12s linear infinite; }
+        .uchi-orbit-one { width:330px; height:330px; }
+        .uchi-orbit-two { width:450px; height:450px; animation-direction:reverse; border-style:dashed; }
+        .uchi-splash-stars { position:absolute; inset:0; opacity:.45; background-image:radial-gradient(#fff 1px,transparent 1.5px); background-size:37px 37px; animation:uchiStars 18s linear infinite; }
+        @keyframes uchiSplashEnter { from { opacity:0; transform:translateY(18px) scale(.96); } to { opacity:1; transform:translateY(0) scale(1); } }
+        @keyframes uchiIconFloat { 0%,100% { transform:translateY(0) rotate(-4deg); } 50% { transform:translateY(-10px) rotate(4deg); } }
+        @keyframes uchiSplashLoad { from { width:0; } to { width:100%; } }
+        @keyframes uchiOrbit { to { transform:rotate(360deg); } }
+        @keyframes uchiStars { to { background-position:37px 37px; } }
+        @media (prefers-reduced-motion:reduce) { .uchi-splash-content,.uchi-splash-icon,.uchi-splash-progress i,.uchi-splash-orbit,.uchi-splash-stars { animation:none!important; } .uchi-splash-progress i { width:100%; } }
+      </style>
+    `;
+
+    this.splashTimer = setTimeout(() => {
+      this.splashTimer = null;
+      if (!this.running && document.getElementById("uchiGameWindow") === win) {
+        content.style.cssText =
+          "padding:12px;overflow:auto;background:#111522;color:white";
+        if (id === "pixel-runner") this.pixelRunner(content);
+        if (id === "cube-explorer") this.cubeExplorer(content);
+        if (id === "space-adventure") this.spaceAdventure(content);
+        if (id === "speed-racer") this.speedRacer(content);
+      }
+    }, 2500);
   },
 
   makeCanvas(content, title, description, width = 700, height = 350) {
